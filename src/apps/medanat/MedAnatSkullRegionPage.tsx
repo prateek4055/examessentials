@@ -37,7 +37,37 @@ export default function MedAnatSkullRegionPage() {
 
   return (
     <MedAnatAppShell>
-      <SEOHead title="Skull Regional Anatomy — MedAnat" description="Learn skull bones, head muscles, cranial nerves, vessels and special-sense organs by progressive difficulty." canonical="/medanat/region/skull" noIndex />
+      <SEOHead
+        title="Skull Regional Anatomy in 3D — MedAnat"
+        description="Learn skull bones, head muscles, cranial nerves, arteries, veins and special-sense organs in an interactive 3D anatomy atlas with easy, medium and hard levels."
+        canonical="/medanat/region/skull"
+        isInternational
+        skipDefaultKeywords
+        keywords="skull anatomy 3D, skull bones, head muscles, cranial nerves, skull arteries, skull veins, brain eye ear nose anatomy, MedAnat"
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "LearningResource",
+            name: "Skull Regional Anatomy in 3D",
+            description: "Progressive 3D study of skull bones, muscles, nerves, vessels and organs.",
+            url: "https://examessentials.in/medanat/region/skull",
+            learningResourceType: "Interactive anatomy atlas",
+            educationalUse: "Study",
+            inLanguage: "en",
+            isAccessibleForFree: true,
+            publisher: { "@type": "Organization", name: "Exam Essentials", url: "https://examessentials.in/" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://examessentials.in/" },
+              { "@type": "ListItem", position: 2, name: "MedAnat", item: "https://examessentials.in/medanat" },
+              { "@type": "ListItem", position: 3, name: "Skull Regional Anatomy", item: "https://examessentials.in/medanat/region/skull" },
+            ],
+          },
+        ]}
+      />
       <main className="ma-region-page">
         <header className="ma-region-hero ma-region-hero-skull">
           <div>

@@ -374,7 +374,7 @@ async function runPrerender() {
 
   // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
   writePage('medanat', generatePageHtml(templateHtml, {
-    title: 'MedAnat — Interactive 3D Human Anatomy Atlas | Exam Essentials',
+    title: 'MedAnat 3D Anatomy Atlas | Exam Essentials',
     description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
     canonical: `${DOMAIN}/medanat`,
     ogImage: `${DOMAIN}/og-image.png`,
@@ -407,7 +407,7 @@ async function runPrerender() {
   console.log('✅ Pre-rendered /medanat');
 
   writePage('medanat/app', generatePageHtml(templateHtml, {
-    title: 'MedAnat 3D Atlas — All Anatomical Regions & Systems | Exam Essentials',
+    title: 'MedAnat 3D Atlas: Anatomy Regions & Systems',
     description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
     canonical: `${DOMAIN}/medanat/app`,
     ogImage: `${DOMAIN}/og-image.png`,
@@ -427,6 +427,55 @@ async function runPrerender() {
     </main>`
   }));
   console.log('✅ Pre-rendered /medanat/app');
+
+  writePage('medanat/region/skull', generatePageHtml(templateHtml, {
+    title: 'Skull Regional Anatomy in 3D — MedAnat',
+    description: 'Learn skull bones, head muscles, cranial nerves, arteries, veins and special-sense organs in an interactive 3D anatomy atlas.',
+    canonical: `${DOMAIN}/medanat/region/skull`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: 'skull anatomy 3D, skull bones, cranial nerves, head muscles, MedAnat',
+    schemas: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: 'Skull Regional Anatomy in 3D', description: 'Progressive 3D study of skull bones, muscles, nerves, vessels and organs.', url: `${DOMAIN}/medanat/region/skull`, learningResourceType: 'Interactive anatomy atlas', educationalUse: 'Study', inLanguage: 'en', isAccessibleForFree: true }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12"><nav aria-label="Breadcrumb"><a href="/medanat">MedAnat</a> / <a href="/medanat/app">3D Atlas</a></nav><h1>Skull Regional Anatomy in 3D</h1><p>Study skull bones, muscles, cranial nerves, arteries, veins and organs with progressive regional layers.</p><p><a href="/medanat/explore/skull">Explore skull bones</a> · <a href="/medanat/app">Open the full atlas</a></p></main>`,
+  }));
+  console.log('✅ Pre-rendered /medanat/region/skull');
+
+  // Generate crawlable entry documents for every public MedAnat unit listed in
+  // the sitemap. The client-side atlas still renders the interactive viewer,
+  // while crawlers receive a stable title, canonical URL, H1 and navigation.
+  try {
+    const curriculumSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/apps/medanat/medanatCurriculum.ts'),
+      'utf8'
+    );
+    const anatomyUnits = [...curriculumSrc.matchAll(/^\s*id:\s*"([a-z0-9-]+)"[\s\S]*?^\s*title:\s*"([^"]+)"/gm)]
+      .map(([, id, title]) => ({ id, title }));
+    const uniqueUnits = [...new Map(anatomyUnits.map((unit) => [unit.id, unit])).values()];
+    for (const unit of uniqueUnits) {
+      const url = `${DOMAIN}/medanat/explore/${unit.id}`;
+      writePage(`medanat/explore/${unit.id}`, generatePageHtml(templateHtml, {
+        title: `${unit.title} — 3D Anatomy Explorer | MedAnat`,
+        description: `Explore ${unit.title} interactively in 3D with labeled structures, regional layers and clinical anatomy notes.`,
+        canonical: url,
+        ogImage: `${DOMAIN}/og-image.png`,
+        keywords: `${unit.title}, 3D anatomy, interactive anatomy atlas, MedAnat`,
+        schemas: [{
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          name: `${unit.title} — 3D Anatomy Explorer`,
+          description: `Interactive 3D anatomy explorer for ${unit.title}.`,
+          url,
+          learningResourceType: 'Interactive anatomy atlas',
+          educationalUse: 'Study',
+          inLanguage: 'en',
+          isAccessibleForFree: true,
+        }],
+        bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12"><nav aria-label="Breadcrumb"><a href="/medanat">MedAnat</a> / <a href="/medanat/app">3D Atlas</a></nav><h1>${escapeHtml(unit.title)} — 3D Anatomy Explorer</h1><p>Explore ${escapeHtml(unit.title)} interactively in the MedAnat 3D human anatomy atlas.</p><p><a href="/medanat/app">Open the full atlas</a> · <a href="/medanat">Return to the MedAnat tour</a></p></main>`,
+      }));
+    }
+    console.log(`✅ Pre-rendered ${uniqueUnits.length} MedAnat unit pages`);
+  } catch (error) {
+    console.warn('⚠️ Could not pre-render MedAnat units:', error.message);
+  }
     for (const product of dbProducts) {
       const url = `${DOMAIN}/product/${product.id}`;
       const title = titleFor(product);
@@ -1607,7 +1656,7 @@ async function runPrerender() {
     {
       route: 'medposterhub/privacy-terms',
       title: "Privacy Policy & Terms | MedPosterHub",
-      description: "Privacy policy and terms of service for MedPosterHub.",
+      description: "Read MedPosterHub privacy policy, terms of service, data practices and medical-education disclaimer.",
       keywords: "privacy policy, terms of service, medposterhub",
       bodyContent: `
         <div class="max-w-4xl mx-auto px-4 py-16 text-left text-slate-800">
@@ -1644,7 +1693,7 @@ async function runPrerender() {
     },
     {
       route: 'class-11-notes',
-      title: "Class 11 Handwritten Notes — Physics, Chemistry, Maths, Biology | By Toppers",
+      title: "Class 11 Handwritten Notes | Physics, Chemistry & Biology",
       description: "India's #1 topper-handwritten notes for Class 11 Science. CBSE-aligned Physics, Chemistry, Maths & Biology notes. Exam-focused, easy to revise. Order now.",
       keywords: "class 11 handwritten notes, class 11 notes, class 11 physics notes, class 11 chemistry notes, class 11 maths notes, class 11 biology notes, CBSE class 11 notes, handwritten notes class 11, topper notes class 11, NEET class 11, JEE class 11 notes, class 11th handwritten notes",
       bodyContent: `
@@ -1658,7 +1707,7 @@ async function runPrerender() {
     },
     {
       route: 'class-12-notes',
-      title: "Class 12 Notes - Physics, Chemistry, Maths, Biology | Handwritten Notes PDF",
+      title: "Class 12 Handwritten Notes | Physics, Chemistry & Biology",
       description: "Buy premium Class 12 handwritten notes for Physics, Chemistry, Maths & Biology. CBSE board exam focused content by 95%+ scorers. Essential for NEET & JEE. Instant PDF delivery.",
       keywords: "class 12 notes, class 12 physics notes, class 12 chemistry notes, class 12 maths notes, class 12 biology notes, CBSE class 12 notes, handwritten notes class 12, topper notes class 12, NEET notes, JEE notes, board exam notes",
       bodyContent: `
@@ -1672,7 +1721,7 @@ async function runPrerender() {
     },
     {
       route: 'neet-notes',
-      title: "NEET Notes 2025 - Biology, Physics, Chemistry | Best Handwritten Notes PDF",
+      title: "NEET Handwritten Notes | Biology, Physics & Chemistry",
       description: "Buy premium NEET handwritten notes for Biology, Physics & Chemistry. Complete NCERT-based content for Class 11 & 12. Created by NEET qualifiers. Score 600+ with our study material. Instant PDF.",
       keywords: "NEET notes, NEET biology notes, NEET physics notes, NEET chemistry notes, NEET preparation, NEET study material, NEET 2025 notes, handwritten notes NEET, NCERT notes NEET, best NEET notes, NEET topper notes",
       bodyContent: `

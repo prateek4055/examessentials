@@ -10,6 +10,7 @@ Allow: /medneuro/
 Allow: /medphysio/
 Allow: /medradio/
 Allow: /medpharma/
+Allow: /medanat/
 Allow: /medposterhub/
 Allow: /blog/
 Allow: /products
