@@ -13,6 +13,7 @@ import medpharmaLogo from "@/assets/apps/medpharma.webp";
 import medphysioLogo from "@/assets/apps/medphysio.webp";
 import medradioLogo from "@/assets/apps/medradio.webp";
 import medorthoLogo from "@/assets/apps/medortho.webp";
+import medanatLogo from "@/assets/apps/medanat.png";
 
 interface AppCard {
   name: string;
@@ -34,6 +35,14 @@ const medicalApps: AppCard[] = [
     link: "https://play.google.com/store/apps/details?id=com.prateek.orthoexam",
     internalLink: "/medortho",
     badge: "Live on Play Store & Web",
+  },
+  {
+    name: "MedAnat",
+    description: "Playful 3D human anatomy exploration, rapid recall challenges, and clinically connected learning for medical students.",
+    image: medanatLogo,
+    category: "medical",
+    internalLink: "/medanat",
+    badge: "New on Web",
   },
   {
     name: "MedCardio",
@@ -191,11 +200,8 @@ export const EcosystemSection = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-            {medicalApps.slice(1).map((app) => (
-              <div
-                key={app.name}
-                className="p-5 rounded-2xl bg-card/60 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between"
-              >
+            {medicalApps.slice(1).map((app) => {
+              const cardContent = (
                 <div>
                   <div className="flex items-center justify-between mb-3.5">
                     <div className="w-12 h-12 rounded-xl p-1 bg-secondary/80 border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shrink-0 flex items-center justify-center">
@@ -205,8 +211,8 @@ export const EcosystemSection = () => {
                         className="w-full h-full object-cover rounded-lg"
                       />
                     </div>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-black/[0.04]">
-                      In Development
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border border-black/[0.04] ${app.internalLink ? "bg-orange-100 text-orange-700" : "bg-secondary text-muted-foreground"}`}>
+                      {app.badge || "In Development"}
                     </span>
                   </div>
                   <h4 className="font-bold text-base text-foreground tracking-tight mb-1">
@@ -216,8 +222,25 @@ export const EcosystemSection = () => {
                     {app.description}
                   </p>
                 </div>
-              </div>
-            ))}
+              );
+
+              return app.internalLink ? (
+                <Link
+                  key={app.name}
+                  to={app.internalLink}
+                  className="p-5 rounded-2xl bg-card/60 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between no-underline transition-transform hover:-translate-y-1"
+                >
+                  {cardContent}
+                </Link>
+              ) : (
+                <div
+                  key={app.name}
+                  className="p-5 rounded-2xl bg-card/60 backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.08] flex flex-col justify-between"
+                >
+                  {cardContent}
+                </div>
+              );
+            })}
           </div>
         </div>
 

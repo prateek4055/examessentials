@@ -207,6 +207,25 @@ async function generateSitemaps() {
       { path: '/medposterhub', priority: '0.8', changefreq: 'weekly' },
       ...['shipping', 'returns', 'bulk-orders', 'contact', 'privacy-terms'].map(slug => ({ path: `/medposterhub/${slug}`, priority: '0.5', changefreq: 'monthly' })),
       { path: '/medortho', priority: '0.8', changefreq: 'weekly' },
+      { path: '/medanat', priority: '0.9', changefreq: 'weekly' },
+      { path: '/medanat/app', priority: '0.8', changefreq: 'weekly' },
+      { path: '/medanat/region/skull', priority: '0.8', changefreq: 'weekly' },
+      ...(() => {
+        try {
+          const curriculumSrc = fs.readFileSync(
+            path.resolve(process.cwd(), 'src/apps/medanat/medanatCurriculum.ts'),
+            'utf8'
+          );
+          const ids = [...curriculumSrc.matchAll(/^\s*id:\s*"([a-z0-9-]+)"/gm)].map((m) => m[1]);
+          return [...new Set(ids)].map((id) => ({
+            path: `/medanat/explore/${id}`,
+            priority: '0.7',
+            changefreq: 'monthly',
+          }));
+        } catch {
+          return [];
+        }
+      })(),
       
       // MedOrtho clinical knowledge base clean URLs
       { path: '/medortho/special-tests', priority: '0.8', changefreq: 'daily' },

@@ -5,9 +5,23 @@
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-2YXNBP011C"></script>
 
-  <!-- Google AdSense Auto Ads -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4205476272781282"
-    crossorigin="anonymous"></script>
+  <!-- Google AdSense Auto Ads (all pages outside India; MedOrtho-only in India) -->
+  <script>
+    (function () {
+      try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        var isIndia = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
+        var isMedOrtho = window.location.pathname.indexOf('/medortho') === 0;
+        if (!isIndia || isMedOrtho) {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4205476272781282';
+          s.crossOrigin = 'anonymous';
+          document.head.appendChild(s);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
 
   <script>

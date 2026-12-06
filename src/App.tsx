@@ -52,11 +52,15 @@ const MedNeuroPage = lazy(() => import("./apps/medical/pages/MedNeuroPage"));
 const MedPhysioPage = lazy(() => import("./apps/medical/pages/MedPhysioPage"));
 const MedRadioPage = lazy(() => import("./apps/medical/pages/MedRadioPage"));
 const MedPharmaPage = lazy(() => import("./apps/medical/pages/MedPharmaPage"));
+const MedAnatPage = lazy(() => import("./apps/medanat/MedAnatPage"));
+const MedAnatQuizPage = lazy(() => import("./apps/medanat/MedAnatQuizPage"));
+const MedAnatDashboardPage = lazy(() => import("./apps/medanat/MedAnatDashboardPage"));
+const MedAnatExplorePage = lazy(() => import("./apps/medanat/MedAnatExplorePage"));
 const NeetAppPage = lazy(() => import("./apps/neet/pages/NeetAppPage"));
 
 const SiteOverlays = () => {
   const { pathname } = useLocation();
-  if (/^\/medortho(?:\/|$)/.test(pathname)) return null;
+  if (/^\/(?:medortho|medanat)(?:\/|$)/.test(pathname)) return null;
   return <><WhatsAppButton /><SocialProofPopup /></>;
 };
 
@@ -121,6 +125,13 @@ const App = () => (
                 <Route path="/medradio/*" element={<MedWikiArticlePage />} />
                 <Route path="/medpharma" element={<MedPharmaPage />} />
                 <Route path="/medpharma/*" element={<MedWikiArticlePage />} />
+                <Route path="/medanat" element={<MedAnatPage />} />
+                <Route path="/medanat/play" element={<MedAnatQuizPage />} />
+                <Route path="/medanat/play/:unitId/:mode" element={<MedAnatQuizPage />} />
+                <Route path="/medanat/app" element={<MedAnatDashboardPage />} />
+                <Route path="/medanat/region/skull" element={<MedAnatExplorePage />} />
+                <Route path="/medanat/explore" element={<MedAnatExplorePage />} />
+                <Route path="/medanat/explore/:unitId" element={<MedAnatExplorePage />} />
                 <Route path="/neet-app" element={<NeetAppPage />} />
 
                 <Route path="*" element={<NotFound />} />

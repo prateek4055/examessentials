@@ -1,0 +1,105 @@
+{
+  "source": "/Volumes/Prateek SSD/DevStorage/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/outputs/complete-anatomy-models/Complete_Male_3d_Model_MedPhysio.blend",
+  "blender": "5.1.2",
+  "objects": 6760,
+  "meshes": 6759,
+  "materials": 672,
+  "armatures": [
+    {
+      "name": "Armature.002",
+      "bones": 674
+    },
+    {
+      "name": "Armature.003",
+      "bones": 751
+    },
+    {
+      "name": "MedPhysio_Master_Rig",
+      "bones": 153
+    }
+  ],
+  "systems": {
+    "arterial": 1201,
+    "connective": 951,
+    "digestive": 219,
+    "endocrine": 4,
+    "integumentary": 66,
+    "lymphatic": 351,
+    "muscular": 646,
+    "nervous": 1654,
+    "respiratory": 124,
+    "skeletal": 643,
+    "urogenital": 153,
+    "venous": 748
+  },
+  "authored_regions": {
+    "arterial": {
+      "Region_01_Head_And_Neck.001": 398,
+      "Region_02_Thorax_And_Heart": 312,
+      "Region_03_Abdomen_And_Pelvis": 269,
+      "Region_04_Upper_Limb": 102,
+      "Region_05_Lower_Limb": 120
+    },
+    "digestive": {
+      "Region_01_Oral_Cavity_Salivary_And_Pharynx": 47,
+      "Region_02_Esophagus": 16,
+      "Region_03_Stomach": 10,
+      "Region_04_Small_Intestine": 22,
+      "Region_05_Large_Intestine": 59,
+      "Region_06_Liver_And_Biliary_System": 21,
+      "Region_07_Pancreas": 4,
+      "Region_08_Peritoneum_And_Mesenteries": 40
+    },
+    "endocrine": {
+      "Region_01_Cervical_Endocrine": 2,
+      "Region_02_Abdominal_Endocrine": 2
+    },
+    "lymphatic": {
+      "Region_01_Head_And_Neck_Lymphatics": 99,
+      "Region_02_Thoracic_Lymphatics_And_Thymus": 49,
+      "Region_03_Upper_Limb_Axillary_Lymphatics": 46,
+      "Region_04_Lower_Limb_Inguinal_Lymphatics": 22,
+      "Region_05_Pelvic_Lymphatics": 43,
+      "Region_06_Abdominal_Lymphatics_And_Spleen": 92
+    },
+    "muscular": {
+      "Region_01_Head_And_Neck": 272,
+      "Region_02_Upper_Limb": 130,
+      "Region_03_Lower_Limb": 116,
+      "Region_04_Back_And_Spine": 58,
+      "Region_05_Thorax_And_Abdomen": 42,
+      "Region_06_Pelvic_Floor": 28
+    },
+    "nervous": {
+      "Region_01_Central_Nervous_System": 504,
+      "Region_02_Cranial_And_Cervical": 430,
+      "Region_03_Thorax_And_Autonomic": 277,
+      "Region_04_Abdomen_And_Pelvis": 189,
+      "Region_05_Upper_Limb": 176,
+      "Region_06_Lower_Limb": 78
+    },
+    "respiratory": {
+      "Region_01_Upper_Respiratory_And_Nasal": 46,
+      "Region_02_Larynx_And_Vocal_Apparatus": 27,
+      "Region_03_Tracheobronchial_Tree": 34,
+      "Region_04_Lungs_And_Parenchyma": 5,
+      "Region_05_Pleura_And_Cavities": 12
+    },
+    "urogenital": {
+      "Region_01_Kidneys_And_Renal_Parenchyma": 24,
+      "Region_02_Renal_Pelvis_And_Ureters": 14,
+      "Region_03_Urinary_Bladder_And_Sphincters": 18,
+      "Region_04_Male_Urethra": 26,
+      "Region_05_Prostate_And_Seminal_Vesicles": 16,
+      "Region_06_Testes_And_Epididymis": 26,
+      "Region_07_Penis_And_Erectile_Tissue": 29
+    },
+    "venous": {
+      "Region_01_Head_And_Neck.002": 258,
+      "Region_02_Thorax_And_Heart.001": 114,
+      "Region_03_Abdomen_And_Pelvis.001": 210,
+      "Region_04_Upper_Limb.001": 84,
+      "Region_05_Lower_Limb.001": 82
+    }
+  }
+}

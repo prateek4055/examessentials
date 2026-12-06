@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    allowedHosts: ["terminal.local"],
     proxy: {
       '/supabase-api': {
         target: 'https://jfqjeqgwbpnnzdgcpbzw.supabase.co',

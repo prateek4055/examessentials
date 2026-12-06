@@ -1,0 +1,481 @@
+{
+  "files": 79,
+  "passed": 79,
+  "failed": 0,
+  "results": [
+    {
+      "file": "skeletal/full.glb",
+      "meshes": 642,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "skeletal/head-neck.glb",
+      "meshes": 86,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "skeletal/spine-thorax.glb",
+      "meshes": 201,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "skeletal/upper-limbs.glb",
+      "meshes": 174,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "skeletal/pelvis.glb",
+      "meshes": 10,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "skeletal/lower-limbs.glb",
+      "meshes": 188,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "connective/full.glb",
+      "meshes": 951,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "connective/category-01-cartilages-and-discs.glb",
+      "meshes": 121,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "connective/category-02-ligaments-and-capsules.glb",
+      "meshes": 582,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "connective/category-03-fascia-and-aponeuroses.glb",
+      "meshes": 130,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "connective/category-04-bursae-and-sheaths.glb",
+      "meshes": 118,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/full.glb",
+      "meshes": 646,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/head-and-neck.glb",
+      "meshes": 272,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/upper-limb.glb",
+      "meshes": 130,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/lower-limb.glb",
+      "meshes": 116,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/back-and-spine.glb",
+      "meshes": 58,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/thorax-and-abdomen.glb",
+      "meshes": 42,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "muscular/pelvic-floor.glb",
+      "meshes": 28,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/full.glb",
+      "meshes": 1201,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/head-and-neck-001.glb",
+      "meshes": 398,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/thorax-and-heart.glb",
+      "meshes": 312,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/abdomen-and-pelvis.glb",
+      "meshes": 269,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/upper-limb.glb",
+      "meshes": 102,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "arterial/lower-limb.glb",
+      "meshes": 120,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/full.glb",
+      "meshes": 788,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/head-and-neck-002.glb",
+      "meshes": 258,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/thorax-and-heart-001.glb",
+      "meshes": 154,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/abdomen-and-pelvis-001.glb",
+      "meshes": 210,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/upper-limb-001.glb",
+      "meshes": 84,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "venous/lower-limb-001.glb",
+      "meshes": 82,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/full.glb",
+      "meshes": 1664,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/central-nervous-system.glb",
+      "meshes": 504,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/cranial-and-cervical.glb",
+      "meshes": 440,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/thorax-and-autonomic.glb",
+      "meshes": 277,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/abdomen-and-pelvis.glb",
+      "meshes": 189,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/upper-limb.glb",
+      "meshes": 176,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "nervous/lower-limb.glb",
+      "meshes": 78,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/full.glb",
+      "meshes": 146,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/upper-respiratory-and-nasal.glb",
+      "meshes": 56,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/larynx-and-vocal-apparatus.glb",
+      "meshes": 39,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/tracheobronchial-tree.glb",
+      "meshes": 34,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/lungs-and-parenchyma.glb",
+      "meshes": 5,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "respiratory/pleura-and-cavities.glb",
+      "meshes": 12,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/full.glb",
+      "meshes": 219,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/oral-cavity-salivary-and-pharynx.glb",
+      "meshes": 47,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/esophagus.glb",
+      "meshes": 16,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/stomach.glb",
+      "meshes": 10,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/small-intestine.glb",
+      "meshes": 22,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/large-intestine.glb",
+      "meshes": 59,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/liver-and-biliary-system.glb",
+      "meshes": 21,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/pancreas.glb",
+      "meshes": 4,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "digestive/peritoneum-and-mesenteries.glb",
+      "meshes": 40,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/full.glb",
+      "meshes": 153,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/kidneys-and-renal-parenchyma.glb",
+      "meshes": 24,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/renal-pelvis-and-ureters.glb",
+      "meshes": 14,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/urinary-bladder-and-sphincters.glb",
+      "meshes": 18,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/male-urethra.glb",
+      "meshes": 26,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/prostate-and-seminal-vesicles.glb",
+      "meshes": 16,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/testes-and-epididymis.glb",
+      "meshes": 26,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "urogenital/penis-and-erectile-tissue.glb",
+      "meshes": 29,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "endocrine/full.glb",
+      "meshes": 26,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "endocrine/cervical-endocrine.glb",
+      "meshes": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "endocrine/abdominal-endocrine.glb",
+      "meshes": 6,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "endocrine/pelvic-endocrine-gonads.glb",
+      "meshes": 14,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "endocrine/cranial-neuroendocrine.glb",
+      "meshes": 4,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/full.glb",
+      "meshes": 351,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/head-and-neck-lymphatics.glb",
+      "meshes": 99,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/thoracic-lymphatics-and-thymus.glb",
+      "meshes": 49,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/upper-limb-axillary-lymphatics.glb",
+      "meshes": 46,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/lower-limb-inguinal-lymphatics.glb",
+      "meshes": 22,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/pelvic-lymphatics.glb",
+      "meshes": 43,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "lymphatic/abdominal-lymphatics-and-spleen.glb",
+      "meshes": 92,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/full.glb",
+      "meshes": 66,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/head-neck.glb",
+      "meshes": 10,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/trunk.glb",
+      "meshes": 6,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/upper-limbs.glb",
+      "meshes": 8,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/pelvis-genitalia.glb",
+      "meshes": 15,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/lower-limbs.glb",
+      "meshes": 10,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "file": "integumentary/sensory.glb",
+      "meshes": 16,
+      "ok": true,
+      "failures": []
+    }
+  ]
+}

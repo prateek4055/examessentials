@@ -371,6 +371,62 @@ async function runPrerender() {
       }}],
       bodyContent: `<main class="max-w-6xl mx-auto px-4 py-12"><h1>Study Notes</h1><ul>${dbProducts.map(p => `<li><a href="/product/${escapeHtml(p.id)}">${escapeHtml(p.title)}</a><p>${escapeHtml(p.description)}</p></li>`).join('')}</ul></main>`
     }));
+
+  // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
+  writePage('medanat', generatePageHtml(templateHtml, {
+    title: 'MedAnat — Interactive 3D Human Anatomy Atlas | Exam Essentials',
+    description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
+    canonical: `${DOMAIN}/medanat`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D human anatomy atlas, interactive 3D anatomy, skull anatomy 3D, cranial nerves 3D, muscles bones arteries veins 3D, medical anatomy quiz, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      url: `${DOMAIN}/medanat`,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires WebGL',
+      description: 'Interactive 3D human anatomy atlas with layered regional models, cranial nerves, vascular pathways, and active recall quizzes.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat — Interactive 3D Human Anatomy Atlas</h1>
+      <p>Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.</p>
+      <nav aria-label="MedAnat sections">
+        <a href="/medanat/app">Open 3D Atlas</a> ·
+        <a href="/medanat/explore/skull">Explore Skull Bones</a> ·
+        <a href="/medanat/explore/skull-muscles">Explore Skull Muscles</a> ·
+        <a href="/medanat/explore/skull-nerves">Explore Cranial Nerves</a> ·
+        <a href="/medanat/explore/skull-arteries">Explore Skull Arteries</a> ·
+        <a href="/medanat/explore/skull-veins">Explore Skull Veins</a> ·
+        <a href="/medanat/explore/skull-organs">Explore Brain &amp; Organs</a>
+      </nav>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat');
+
+  writePage('medanat/app', generatePageHtml(templateHtml, {
+    title: 'MedAnat 3D Atlas — All Anatomical Regions & Systems | Exam Essentials',
+    description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
+    canonical: `${DOMAIN}/medanat/app`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D anatomy atlas, human anatomy regions, skeletal system 3D, muscular system 3D, cranial nerves 3D, vascular anatomy 3D, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      description: 'Browse 52 interactive 3D human anatomy units across skeletal, muscular, nervous, arterial, venous, and visceral systems.',
+      url: `${DOMAIN}/medanat/app`,
+      inLanguage: 'en',
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
+      <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
+      <a href="/medanat">Back to MedAnat Tour</a>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat/app');
     for (const product of dbProducts) {
       const url = `${DOMAIN}/product/${product.id}`;
       const title = titleFor(product);
@@ -383,6 +439,62 @@ async function runPrerender() {
         }],
         bodyContent: `<main class="max-w-4xl mx-auto px-4 py-12"><nav><a href="/products">Study Notes</a></nav><h1>${escapeHtml(product.title)}</h1><img src="${escapeHtml(productImage(product))}" alt="${escapeHtml(product.title)}" /><p>${escapeHtml(product.description)}</p><p>₹${escapeHtml(String(product.price))}</p></main>`
       }));
+
+  // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
+  writePage('medanat', generatePageHtml(templateHtml, {
+    title: 'MedAnat — Interactive 3D Human Anatomy Atlas | Exam Essentials',
+    description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
+    canonical: `${DOMAIN}/medanat`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D human anatomy atlas, interactive 3D anatomy, skull anatomy 3D, cranial nerves 3D, muscles bones arteries veins 3D, medical anatomy quiz, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      url: `${DOMAIN}/medanat`,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires WebGL',
+      description: 'Interactive 3D human anatomy atlas with layered regional models, cranial nerves, vascular pathways, and active recall quizzes.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat — Interactive 3D Human Anatomy Atlas</h1>
+      <p>Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.</p>
+      <nav aria-label="MedAnat sections">
+        <a href="/medanat/app">Open 3D Atlas</a> ·
+        <a href="/medanat/explore/skull">Explore Skull Bones</a> ·
+        <a href="/medanat/explore/skull-muscles">Explore Skull Muscles</a> ·
+        <a href="/medanat/explore/skull-nerves">Explore Cranial Nerves</a> ·
+        <a href="/medanat/explore/skull-arteries">Explore Skull Arteries</a> ·
+        <a href="/medanat/explore/skull-veins">Explore Skull Veins</a> ·
+        <a href="/medanat/explore/skull-organs">Explore Brain &amp; Organs</a>
+      </nav>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat');
+
+  writePage('medanat/app', generatePageHtml(templateHtml, {
+    title: 'MedAnat 3D Atlas — All Anatomical Regions & Systems | Exam Essentials',
+    description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
+    canonical: `${DOMAIN}/medanat/app`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D anatomy atlas, human anatomy regions, skeletal system 3D, muscular system 3D, cranial nerves 3D, vascular anatomy 3D, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      description: 'Browse 52 interactive 3D human anatomy units across skeletal, muscular, nervous, arterial, venous, and visceral systems.',
+      url: `${DOMAIN}/medanat/app`,
+      inLanguage: 'en',
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
+      <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
+      <a href="/medanat">Back to MedAnat Tour</a>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat/app');
     }
   }
 
@@ -714,6 +826,62 @@ async function runPrerender() {
       <h2>MedOrtho on your phone</h2><p>Explore the MedOrtho Android app alongside the web library.</p><a href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam">View on Google Play</a>
     </main>`
   }));
+
+  // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
+  writePage('medanat', generatePageHtml(templateHtml, {
+    title: 'MedAnat — Interactive 3D Human Anatomy Atlas | Exam Essentials',
+    description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
+    canonical: `${DOMAIN}/medanat`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D human anatomy atlas, interactive 3D anatomy, skull anatomy 3D, cranial nerves 3D, muscles bones arteries veins 3D, medical anatomy quiz, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      url: `${DOMAIN}/medanat`,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires WebGL',
+      description: 'Interactive 3D human anatomy atlas with layered regional models, cranial nerves, vascular pathways, and active recall quizzes.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat — Interactive 3D Human Anatomy Atlas</h1>
+      <p>Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.</p>
+      <nav aria-label="MedAnat sections">
+        <a href="/medanat/app">Open 3D Atlas</a> ·
+        <a href="/medanat/explore/skull">Explore Skull Bones</a> ·
+        <a href="/medanat/explore/skull-muscles">Explore Skull Muscles</a> ·
+        <a href="/medanat/explore/skull-nerves">Explore Cranial Nerves</a> ·
+        <a href="/medanat/explore/skull-arteries">Explore Skull Arteries</a> ·
+        <a href="/medanat/explore/skull-veins">Explore Skull Veins</a> ·
+        <a href="/medanat/explore/skull-organs">Explore Brain &amp; Organs</a>
+      </nav>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat');
+
+  writePage('medanat/app', generatePageHtml(templateHtml, {
+    title: 'MedAnat 3D Atlas — All Anatomical Regions & Systems | Exam Essentials',
+    description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
+    canonical: `${DOMAIN}/medanat/app`,
+    ogImage: `${DOMAIN}/og-image.png`,
+    keywords: '3D anatomy atlas, human anatomy regions, skeletal system 3D, muscular system 3D, cranial nerves 3D, vascular anatomy 3D, MedAnat',
+    schemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'MedAnat 3D Human Anatomy Atlas',
+      description: 'Browse 52 interactive 3D human anatomy units across skeletal, muscular, nervous, arterial, venous, and visceral systems.',
+      url: `${DOMAIN}/medanat/app`,
+      inLanguage: 'en',
+    }],
+    bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
+      <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
+      <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
+      <a href="/medanat">Back to MedAnat Tour</a>
+    </main>`
+  }));
+  console.log('✅ Pre-rendered /medanat/app');
 
 
   // 3. Pre-render Category pages (shoulder, knee, etc.)

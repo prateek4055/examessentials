@@ -1,0 +1,24 @@
+.sc-track {height:720svh;position:relative;background:#0c121e;color:#fff;scroll-margin-top:64px}
+.sc-screen {position:sticky;top:64px;height:calc(100svh - 64px);overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 53% 42%,#253849,#101925 51%,#0c121e 85%)}
+.sc-canvas {position:absolute;inset:0;pointer-events:none}
+.sc-copy {position:absolute;left:6%;top:50%;transform:translateY(-50%);width:32%;pointer-events:none;animation:sc-reveal .35s ease-out}
+.sc-copy small {font:600 .76rem/1.5 Inter,system-ui;letter-spacing:.08em;color:#b1cad2}
+.sc-copy h2 {font:600 clamp(2rem,4.2vw,5rem)/1.03 Inter,system-ui;letter-spacing:-.055em;margin:.6rem 0 1rem;text-wrap:balance}
+.sc-copy p {font:400 clamp(.9rem,1.15vw,1.16rem)/1.55 Inter,system-ui;color:#bdcbd4;max-width:35ch}
+.sc-copy a {pointer-events:auto;display:inline-block;border-radius:8px;padding:.8rem 1.1rem;background:#c1eff2;color:#102029;margin-top:16px;font-weight:700}
+.sc-screen:is([data-scene="2"],[data-scene="4"]) .sc-copy {left:auto;right:5%}
+.sc-screen:is([data-scene="0"],[data-scene="3"]) .sc-copy {width:29%;left:4%}
+.sc-label {display:block;transform:translate(65%,-75%);white-space:nowrap;font:600 12px/1.5 Inter,system-ui;color:#dcfcff;background:#142533db;padding:3px 7px;border-left:2px solid #65c7de}
+.sc-label[hidden]{display:none}
+.sc-label::before {content:"";position:absolute;right:100%;top:80%;width:24px;height:1px;background:#65c7de;transform:rotate(-17deg);transform-origin:right}
+@keyframes sc-reveal {from{opacity:0}to{opacity:1}}
+@media(max-width:760px){
+ .sc-track{height:530svh;scroll-margin-top:98px}
+ .sc-screen{top:98px;height:calc(100svh - 98px)}
+ .sc-canvas{inset:0 0 40%}
+ .sc-screen .sc-copy,.sc-screen:is([data-scene]) .sc-copy{top:auto;bottom:22px;left:5%;right:5%;width:auto;transform:none}
+ .sc-copy h2{font-size:clamp(1.4rem,5vw,2rem);margin:.2rem 0 .4rem}
+ .sc-copy p{max-width:52ch;font-size:.9rem}
+ .sc-copy a{margin-top:10px;padding:.65rem .95rem}
+}
+@media(prefers-reduced-motion:reduce){.sc-copy{animation:none}}

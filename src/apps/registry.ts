@@ -32,6 +32,13 @@ export const apps: AppInfo[] = [
     active: true,
   },
   {
+    id: "medanat",
+    name: "MedAnat",
+    description: "Playful 3D anatomy exploration, recall games & clinical connections",
+    basePath: "/medanat",
+    active: true,
+  },
+  {
     id: "medcardio",
     name: "MedCardio",
     description: "Cardiology education & ECG interpretation",

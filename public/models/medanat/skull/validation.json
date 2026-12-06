@@ -1,0 +1,42 @@
+{
+  "passed": 6,
+  "files": 6,
+  "results": [
+    {
+      "layer": "bones",
+      "objects": 61,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "layer": "muscles",
+      "objects": 176,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "layer": "nerves",
+      "objects": 489,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "layer": "arteries",
+      "objects": 344,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "layer": "veins",
+      "objects": 230,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "layer": "organs",
+      "objects": 206,
+      "ok": true,
+      "failures": []
+    }
+  ]
+}
