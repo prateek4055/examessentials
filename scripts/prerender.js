@@ -1,4 +1,5 @@
 import { medicalDescription } from '../src/lib/medicalSeo.js';
+import { instrumentSeo, instrumentIndexSeo, instrumentIndexFaqs, relatedInCategory, instrumentImageUrl } from '../src/lib/instrumentSeo.js';
 import { loadPosterData } from './load-poster-data.js';
 import { isPlaceholderContent } from '../src/lib/contentEligibility.js';
 import { postsForTopic } from '../src/apps/medortho/data/topicIndex.js';
@@ -872,6 +873,7 @@ async function runPrerender() {
       <p>${testsList.length} tests in the web library · Browse by region or explore the complete directory</p>
       <h2>Browse by body region</h2><div class="grid grid-cols-2 md:grid-cols-4 gap-4">${libraryRegions.map(([slug, name]) => `<a href="/medortho/${slug}"><h3>${escapeHtml(name)}</h3><p>${testsList.filter(t => slug === 'neurological' ? /neuro/i.test(`${t.category} ${t.subCategory || ''}`) : t.category === name).length} tests</p></a>`).join('')}</div>
       <h2>Every test, one directory</h2><p>Browse the complete alphabetical index or search for a specific examination.</p><a href="/medortho/special-tests#all-tests">View A–Z directory</a>
+      <h2>Surgical instruments and anatomy</h2><p>Study instrument identification, clinical uses and key parts in the <a href="/medortho/instruments">surgical instruments atlas</a>. Explore regional structures in <a href="/medanat">MedAnat 3D anatomy</a>.</p>
       <h2>MedOrtho on your phone</h2><p>Explore the MedOrtho Android app alongside the web library.</p><a href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam">View on Google Play</a>
     </main>`
   }));
@@ -1027,9 +1029,7 @@ async function runPrerender() {
     const schemas = buildWikiArticleStructuredData('medortho', t, slug);
 
     // Find related tests in the same category
-    const related = testsList
-      .filter(rt => rt.category === t.category && rt.id !== t.id && rt.title)
-      .slice(0, 4);
+    const related = relatedInCategory(testsList.filter(rt => rt.title), t, 'category', 4);
 
     let relatedHtml = '';
     if (related.length > 0) {
@@ -1149,9 +1149,13 @@ async function runPrerender() {
       </div>
     `
 
+    const enrichedDesc = cleanDesc.length < 100
+      ? `Learn how to perform ${t.title} (${t.category} special test): ${cleanDesc} Includes procedure, positive sign, and clinical significance.`
+      : cleanDesc;
+
     const testPageOptions = {
       title: `${t.title} – ${t.category} Special Test | MedOrtho`,
-      description: cleanDesc,
+      description: enrichedDesc,
       keywords: `${t.title}, ${t.category} test, orthopedic special test, medortho wiki, ${t.subCategory || ''}`,
       canonical: `${DOMAIN}/medortho/tests/${slug}`,
       ogImage: ogImage,
@@ -1957,6 +1961,68 @@ async function runPrerender() {
     console.log('✅ Overwrote dist/index.html with pre-rendered homepage.');
   } catch (homeErr) {
     console.warn('⚠️ Could not pre-render homepage:', homeErr.message);
+  }
+
+  // Pre-render Surgical Instruments Atlas & all individual instrument pages with ImageObject + MedicalWebPage SEO
+  try {
+    const instJsonPath = path.resolve(process.cwd(), 'public/medortho/instruments/instruments_data.json');
+    if (fs.existsSync(instJsonPath)) {
+      const instData = JSON.parse(fs.readFileSync(instJsonPath, 'utf-8'));
+      const instruments = instData.instruments || [];
+      const catMap = new Map((instData.categories || []).map(c => [c.id, c.name]));
+
+      const instIndexDir = path.join(distDir, 'medortho', 'instruments');
+      fs.mkdirSync(instIndexDir, { recursive: true });
+      const instIndexHtml = generatePageHtml(templateHtml, {
+        ...instrumentIndexSeo,
+        keywords: 'surgical instruments, orthopedic instruments, surgical tools with images, MBBS viva instruments, MedOrtho',
+        canonical: `${DOMAIN}/medortho/instruments`,
+        ogImage: `${DOMAIN}/medortho_logo.png`,
+        schemas: [{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: instrumentIndexSeo.title,
+          url: `${DOMAIN}/medortho/instruments`,
+          description: instrumentIndexSeo.description,
+        }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: instrumentIndexFaqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }],
+        bodyContent: `<nav><a href="/medortho">MedOrtho</a> · <a href="/medortho/special-tests">Special tests</a> · <a href="/medanat">3D anatomy</a></nav><h1>Orthopedic & General Surgical Instruments</h1><p>Browse ${instruments.length} surgical instruments with high-resolution images and clinical uses.</p><ul>${instruments.map(i => {
+          const s = String(i.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+          return `<li><a href="/medortho/instruments/${s}">${escapeHtml(i.name)}</a></li>`;
+        }).join('')}</ul><section><h2>Surgical instruments: common questions</h2>${instrumentIndexFaqs.map(faq => `<h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p>`).join('')}</section>`,
+      });
+      fs.writeFileSync(path.join(instIndexDir, 'index.html'), instIndexHtml);
+
+      let instCount = 0;
+      const seenSlugs = new Set();
+      for (const inst of instruments) {
+        const slug = String(inst.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        if (!slug || seenSlugs.has(slug)) continue;
+        seenSlugs.add(slug);
+        const catName = catMap.get(inst.categoryId) || 'Surgical Instruments';
+        const imagePath = instrumentImageUrl(inst.imageName);
+        const imgUrl = imagePath ? `${DOMAIN}${imagePath}` : null;
+        const instDir = path.join(instIndexDir, slug);
+        fs.mkdirSync(instDir, { recursive: true });
+
+        const toList = (v) => !v ? [] : Array.isArray(v) ? v.map(s => String(s).trim()).filter(Boolean) : String(v).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const usesList = toList(inst.uses);
+        const partsList = toList(inst.parts);
+        const relatedInsts = relatedInCategory(instruments, inst, 'categoryId', 6);
+
+        const seo = instrumentSeo({ ...inst, categoryName: catName });
+        const html = generatePageHtml(templateHtml, {
+          title: seo.title, description: seo.description, canonical: seo.canonical,
+          ogImage: seo.image, schemas: seo.schemas,
+          keywords: `${inst.name}, surgical instrument, uses, parts`,
+          bodyContent: `<article><nav><a href="/medortho">MedOrtho</a> / <a href="/medortho/instruments">Surgical Instruments</a> / <span>${escapeHtml(inst.name)}</span></nav><h1>${escapeHtml(inst.name)}</h1><p><strong>Category:</strong> ${escapeHtml(catName)}</p>${imgUrl ? `<img src="${imgUrl}" alt="${escapeHtml(inst.name)} surgical instrument" title="${escapeHtml(inst.name)}" />` : '<p>Reference image not yet available.</p>'}<p>${escapeHtml(inst.description || '')}</p><p>${escapeHtml(inst.detailedDescription || '')}</p>${usesList.length ? `<section><h2>Clinical Uses</h2><ul>${usesList.map(u => `<li>${escapeHtml(u)}</li>`).join('')}</ul></section>` : ''}${partsList.length ? `<section><h2>Key Parts &amp; Anatomy</h2><ul>${partsList.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></section>` : ''}${inst.clinicalTip ? `<section><h2>Clinical &amp; Viva Tip</h2><p>${escapeHtml(inst.clinicalTip)}</p></section>` : ''}<section><h2>Common questions about ${escapeHtml(inst.name)}</h2>${seo.faqs.map(faq => `<h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p>`).join('')}</section>${relatedInsts.length ? `<section><h2>Related ${escapeHtml(catName)}</h2><ul>${relatedInsts.map(r => { const rs = String(r.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); return `<li><a href="/medortho/instruments/${rs}">${escapeHtml(r.name)}</a></li>`; }).join('')}</ul></section>` : ''}</article>`,
+        });
+        fs.writeFileSync(path.join(instDir, 'index.html'), html);
+        instCount++;
+      }
+      console.log(`✅ Pre-rendered ${instCount} surgical instrument pages with ImageObject SEO.`);
+    }
+  } catch (instErr) {
+    console.warn('⚠️ Could not pre-render surgical instruments:', instErr.message);
   }
 
   console.log('🎉 Static pre-rendering completed successfully!');

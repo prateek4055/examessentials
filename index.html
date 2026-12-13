@@ -3,7 +3,14 @@
 
 <head>
   <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2YXNBP011C"></script>
+  <script>
+    if (['examessentials.in', 'www.examessentials.in'].includes(location.hostname)) {
+      const analyticsScript = document.createElement('script');
+      analyticsScript.async = true;
+      analyticsScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-2YXNBP011C';
+      document.head.appendChild(analyticsScript);
+    }
+  </script>
 
   <!-- Google AdSense Auto Ads for every production page -->
   <script>

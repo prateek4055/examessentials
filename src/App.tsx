@@ -29,6 +29,8 @@ const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
 const ShippingPolicy = lazy(() => import("./pages/ShippingPolicy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const MedOrthoInstrumentsPage = lazy(() => import("./apps/medortho/pages/MedOrthoInstrumentsPage"));
+const MedOrthoInstrumentDetailPage = lazy(() => import("./apps/medortho/pages/MedOrthoInstrumentDetailPage"));
 const TermsRedirect = lazy(() => import("./pages/TermsRedirect"));
 const Class11Notes = lazy(() => import("./pages/Class11Notes"));
 const Class12Notes = lazy(() => import("./pages/Class12Notes"));
@@ -114,6 +116,8 @@ const App = () => (
                 <Route path="/medposterhub/checkout" element={<MedCheckoutPage />} />
                 <Route path="/medposterhub/success" element={<MedOrderSuccessPage />} />
                 <Route path="/medortho" element={<MedOrthoPage />} />
+                <Route path="/medortho/instruments" element={<MedOrthoInstrumentsPage />} />
+                <Route path="/medortho/instruments/:slug" element={<MedOrthoInstrumentDetailPage />} />
                 <Route path="/medortho/*" element={<MedWikiArticlePage />} />
                 <Route path="/medcardio" element={<MedCardioPage />} />
                 <Route path="/medcardio/*" element={<MedWikiArticlePage />} />

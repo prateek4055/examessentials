@@ -277,11 +277,37 @@ async function generateSitemaps() {
 
     pagesSitemap += `\n</urlset>`;
 
+    // 5b. Generate Surgical Instruments Sitemap with Image SEO (sitemap-instruments.xml)
+    const escapeXml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    let instrumentsSitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n  <url>\n    <loc>${DOMAIN}/medortho/instruments</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`;
+    const instrumentsJsonPath = path.resolve(process.cwd(), 'public/medortho/instruments/instruments_data.json');
+    if (fs.existsSync(instrumentsJsonPath)) {
+      const instData = JSON.parse(fs.readFileSync(instrumentsJsonPath, 'utf-8'));
+      const instruments = instData.instruments || [];
+      const catMap = new Map((instData.categories || []).map(c => [c.id, c.name]));
+      const seenSlugs = new Set();
+      instruments.forEach(inst => {
+        const slug = String(inst.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        if (!slug || seenSlugs.has(slug)) return;
+        seenSlugs.add(slug);
+        const catName = catMap.get(inst.categoryId) || 'Surgical Instruments';
+        const imgTag = inst.imageName && fs.existsSync(path.resolve('public/medortho/instruments/images', inst.imageName))
+          ? `\n    <image:image>\n      <image:loc>${DOMAIN}/medortho/instruments/images/${encodeURIComponent(inst.imageName)}</image:loc>\n      <image:title>${escapeXml(inst.name)} - ${escapeXml(catName)}</image:title>\n      <image:caption>${escapeXml(inst.description || inst.name)}</image:caption>\n    </image:image>`
+          : '';
+        instrumentsSitemap += `\n  <url>\n    <loc>${DOMAIN}/medortho/instruments/${slug}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>${imgTag}\n  </url>`;
+      });
+      console.log(`✅ Found ${seenSlugs.size} surgical instruments for image sitemap.`);
+    }
+    instrumentsSitemap += `\n</urlset>`;
+
     // 6. Generate Main Sitemap Index (sitemap.xml)
     const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${DOMAIN}/sitemap-pages.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>${DOMAIN}/sitemap-instruments.xml</loc>
   </sitemap>
   <sitemap>
     <loc>${DOMAIN}/sitemap-products.xml</loc>
@@ -313,6 +339,9 @@ async function generateSitemaps() {
 
     fs.writeFileSync(path.join(publicDir, 'sitemap-pages.xml'), pagesSitemap);
     console.log('✅ Generated public/sitemap-pages.xml');
+
+    fs.writeFileSync(path.join(publicDir, 'sitemap-instruments.xml'), instrumentsSitemap);
+    console.log('✅ Generated public/sitemap-instruments.xml');
 
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndex);
     console.log('✅ Generated public/sitemap.xml');

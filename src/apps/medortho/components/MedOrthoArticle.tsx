@@ -1,14 +1,27 @@
 import imageMetadata from "../data/imageMetadata.json";
-import React, { useState, useEffect } from "react";
+import { relatedInCategory } from "@/lib/instrumentSeo.js";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { X, Clock, Shield, Stethoscope, BookOpen, ArrowRight, ArrowLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { motion, AnimatePresence } from "framer-motion";
+import { 
+  X,
+  Clock,
+  Shield,
+  Stethoscope,
+  BookOpen,
+  ChevronRight,
+  ChevronDown,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Lightbulb,
+  Target,
+  Activity,
+} from "lucide-react";
 import googlePlayBadge from "@/assets/google-play-badge.png";
 import appStoreBadge from "@/assets/app-store-badge.png";
 import { getAppBySlug } from "../../medical/data/medicalAppsData";
+import { supabase } from "@/integrations/supabase/client";
 import AdSensePlaceholder from "./AdSensePlaceholder";
 
 export interface MedOrthoWikiArticle {
@@ -35,31 +48,47 @@ interface MedOrthoArticleProps {
   article: MedOrthoWikiArticle;
 }
 
-// ─── STICKY TOC COMPONENT ───
-const StickyTOC: React.FC<{ content: string; appPrimary: string }> = ({ content, appPrimary }) => {
-  const [activeId, setActiveId] = useState<string>("");
+interface RelatedTestItem {
+  id: string;
+  title: string;
+  category: string;
+  image1?: string;
+}
+
+interface UntypedTableClient {
+  from: (table: string) => {
+    insert: (rows: Record<string, string>[]) => Promise<unknown>;
+  };
+}
+
+function extractHeadings(content: string) {
   const lines = content.split(/\r?\n|\\n/);
   const headings: { id: string; title: string }[] = [];
-
   lines.forEach((line) => {
     const h2Match = line.match(/^##\s+(.+)$/);
     if (h2Match) {
-      const title = h2Match[1];
-      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const title = h2Match[1].trim();
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       headings.push({ id, title });
     }
   });
+  return headings;
+}
+
+// ─── STICKY TOC COMPONENT (Right Sidebar Desktop) ───
+const StickyTOC: React.FC<{ content: string }> = ({ content }) => {
+  const [activeId, setActiveId] = useState<string>("");
+  const headings = useMemo(() => extractHeadings(content), [content]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting);
         if (visible.length > 0) {
-          // Highlight the first visible heading
           setActiveId(visible[0].target.id);
         }
       },
-      { rootMargin: "0px 0px -70% 0px" } // trigger when heading is in the top 30% of viewport
+      { rootMargin: "0px 0px -70% 0px" }
     );
 
     headings.forEach((h) => {
@@ -68,37 +97,34 @@ const StickyTOC: React.FC<{ content: string; appPrimary: string }> = ({ content,
     });
 
     return () => observer.disconnect();
-  }, [content]);
+  }, [headings]);
 
   if (headings.length === 0) return null;
 
   return (
-    <div className="space-y-6 py-2">
-      <div>
-        <h4 className="text-xs uppercase font-bold text-slate-400 dark:text-gray-500 tracking-wider mb-4 font-semibold flex items-center gap-2">
-          <BookOpen className="w-3.5 h-3.5" style={{ color: appPrimary }} />
-          Clinical Navigation
-        </h4>
-        <nav className="space-y-2">
-          {headings.map((h, i) => {
-            const isActive = activeId === h.id;
-            return (
-              <a
-                key={i}
-                href={`#${h.id}`}
-                className={`block py-1 px-3 rounded-lg text-sm transition-all duration-200 border-l-2 ${
-                  isActive
-                    ? "font-bold bg-slate-500/5"
-                    : "text-slate-500 dark:text-gray-400 border-transparent hover:text-slate-900 dark:hover:text-gray-200"
-                }`}
-                style={isActive ? { color: appPrimary, borderLeftColor: appPrimary } : {}}
-              >
-                {h.title}
-              </a>
-            );
-          })}
-        </nav>
-      </div>
+    <div className="rounded-2xl border border-[#DCE7F2] dark:border-[#213750] bg-white dark:bg-[#122031] p-4 shadow-xs">
+      <h3 className="text-xs uppercase font-extrabold text-[#52677C] dark:text-[#9EB5CA] tracking-wider mb-3 flex items-center gap-2">
+        <BookOpen className="w-3.5 h-3.5 text-[#126B9A] dark:text-[#38BDF8]" />
+        On This Page
+      </h3>
+      <nav aria-label="Article sections" className="space-y-1">
+        {headings.map((h) => {
+          const isActive = activeId === h.id;
+          return (
+            <a
+              key={h.id}
+              href={`#${h.id}`}
+              className={`block py-1.5 px-3 rounded-xl text-xs font-semibold transition-all duration-150 border-l-2 ${
+                isActive
+                  ? "bg-[#EAF4F9] text-[#126B9A] border-[#126B9A] font-bold dark:bg-[#172A40] dark:text-[#38BDF8] dark:border-[#38BDF8]"
+                  : "text-[#52677C] dark:text-[#9EB5CA] border-transparent hover:bg-[#F4F8FC] hover:text-[#162D43] dark:hover:bg-[#172A40]/60 dark:hover:text-white"
+              }`}
+            >
+              {h.title}
+            </a>
+          );
+        })}
+      </nav>
     </div>
   );
 };
@@ -116,71 +142,79 @@ const RightSidebarPortal: React.FC<{ children: React.ReactNode }> = ({ children 
   return createPortal(children, target);
 };
 
-// Only display diagnostic values supplied by the source data. Medical pages must
-// never manufacture cohorts, reference standards, or likelihood ratios.
+// Only display diagnostic values supplied by the source data.
 const DiagnosticTable: React.FC<{ accuracy: string }> = ({ accuracy }) => {
   return (
-    <div className="my-6 rounded-xl border border-gray-200 bg-gray-50/70 p-5 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-gray-300">
+    <div className="my-5 rounded-2xl border border-[#DCE7F2] dark:border-[#213750] bg-[#F4F8FC] dark:bg-[#0F1B2B] p-5 text-sm text-[#162D43] dark:text-[#E2ECF5]">
       <div
-        className="prose prose-sm max-w-none dark:prose-invert"
+        className="prose prose-sm max-w-none dark:prose-invert prose-li:my-1 prose-strong:text-[#126B9A] dark:prose-strong:text-[#38BDF8]"
         dangerouslySetInnerHTML={{ __html: accuracy }}
       />
-      <p className="mt-3 text-xs text-slate-500">
-        Accuracy varies by study population, technique, and reference standard. Review the cited sources before clinical use.
+      <p className="mt-3 pt-3 border-t border-[#DCE7F2] dark:border-[#213750] text-xs text-[#52677C] dark:text-[#9EB5CA]">
+        Accuracy varies by study population, examination technique, and reference standard. Review cited literature before clinical application.
       </p>
     </div>
   );
 };
 
-// ─── CUSTOM MARKDOWN/HTML PARSER ───
-export const renderWikiContent = (content: string, accuracyHtml?: string, title?: string, category?: string, appPrimary?: string, appAccent?: string) => {
+function getSectionIcon(sectionId: string) {
+  if (sectionId.includes("used-for") || sectionId.includes("indication")) {
+    return <Stethoscope className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />;
+  }
+  if (sectionId.includes("how-to") || sectionId.includes("perform")) {
+    return <ClipboardCheck className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />;
+  }
+  if (sectionId.includes("interpretation") || sectionId.includes("result")) {
+    return <Target className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />;
+  }
+  if (sectionId.includes("accuracy")) {
+    return <Activity className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />;
+  }
+  return <Lightbulb className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />;
+}
+
+// ─── CUSTOM CLINICAL MARKDOWN / HTML PARSER ───
+const renderWikiContent = (
+  content: string,
+  accuracyHtml?: string,
+  _title?: string,
+  _category?: string,
+  appPrimary?: string,
+  appAccent?: string
+) => {
   const lines = content.split(/\r?\n|\\n/);
   const elements: React.ReactNode[] = [];
-  
   let paragraphBuffer: string[] = [];
 
-  const flushParagraph = (key: number) => {
-    if (paragraphBuffer.length > 0) {
-      const text = paragraphBuffer.join(' ');
-      // Skip rendering if it contains sensitivity/specificity (handled by table)
-      if (
-        !text.includes("Sensitivity:") && 
-        !text.includes("Specificity:") && 
-        !text.includes("Sensitivity</strong>") && 
-        !text.includes("Specificity</strong>")
-      ) {
-        elements.push(
-          <p key={`p-${key}`} className="mb-6 text-slate-700 dark:text-gray-300 leading-relaxed text-[17px] font-sans">
-            {renderTextWithLinks(text)}
-          </p>
-        );
-      }
-      paragraphBuffer = [];
-    }
-  };
-
   const renderTextWithLinks = (text: string) => {
-    // 1. Handle Markdown images: ![alt](url) -> skip because we render dedicated hero image
     if (text.startsWith("![") && text.endsWith(")")) {
       return null;
     }
 
-    // 2. Handle HTML tags (lists, tables, strong text)
     if (/<[a-z]/i.test(text)) {
-      return <span dangerouslySetInnerHTML={{ __html: text }} className="block prose prose-sm dark:prose-invert font-sans max-w-none text-slate-700 dark:text-gray-300" />;
+      const hasTable = /<table/i.test(text);
+      const htmlBlock = (
+        <span
+          dangerouslySetInnerHTML={{ __html: text }}
+          className="block prose prose-slate dark:prose-invert max-w-none text-[16px] leading-relaxed text-[#274059] dark:text-[#D5E1EC] prose-ul:space-y-2 prose-li:marker:text-[#126B9A] prose-strong:text-[#162D43] dark:prose-strong:text-white prose-table:text-sm"
+        />
+      );
+      if (hasTable) {
+        return <div className="my-4 overflow-x-auto rounded-xl border border-[#DCE7F2] dark:border-[#213750]">{htmlBlock}</div>;
+      }
+      return htmlBlock;
     }
 
-    // 3. Handle standard markdown links
     const parts = text.split(/(\[.*?\]\(.*?\))/g);
     return parts.map((part, i) => {
       const linkMatch = part.match(/\[(.*?)\]\((.*?)\)/);
       if (linkMatch) {
         return (
-          <Link 
-            key={i} 
-            to={linkMatch[2]} 
+          <Link
+            key={i}
+            to={linkMatch[2]}
             className="hover:underline font-bold"
-            style={{ color: appAccent || "#4AADE4" }}
+            style={{ color: appAccent || "#126B9A" }}
           >
             {linkMatch[1]}
           </Link>
@@ -190,72 +224,96 @@ export const renderWikiContent = (content: string, accuracyHtml?: string, title?
     });
   };
 
+  const flushParagraph = (key: number) => {
+    if (paragraphBuffer.length > 0) {
+      const text = paragraphBuffer.join(" ");
+      if (
+        !text.includes("Sensitivity:") &&
+        !text.includes("Specificity:") &&
+        !text.includes("Sensitivity</strong>") &&
+        !text.includes("Specificity</strong>")
+      ) {
+        elements.push(
+          <p
+            key={`p-${key}`}
+            className="mb-5 text-[#274059] dark:text-[#D5E1EC] leading-relaxed text-[16.5px] font-sans"
+          >
+            {renderTextWithLinks(text)}
+          </p>
+        );
+      }
+      paragraphBuffer = [];
+    }
+  };
+
   let elementKey = 0;
   let h2Count = 0;
-  
+
   lines.forEach((line) => {
-    // Intercept See Also Box
-    const seeAlsoMatch = line.match(/^>\s+\*\*See Also:\*\*\s+(.+)$/i) || line.match(/^>\s+See Also:\s+(.+)$/i);
+    const seeAlsoMatch =
+      line.match(/^>\s+\*\*See Also:\*\*\s+(.+)$/i) ||
+      line.match(/^>\s+See Also:\s+(.+)$/i);
     const blockquoteMatch = line.match(/^>\s+(.+)$/);
     const h2Match = line.match(/^##\s+(.+)$/);
     const h3Match = line.match(/^###\s+(.+)$/);
-    
+
     if (seeAlsoMatch) {
       flushParagraph(elementKey++);
       elements.push(
-        <div 
-          key={`see-also-${elementKey++}`} 
-          className="see-also-box my-6 p-4 border-l-4 rounded-r-xl text-base font-medium shadow-sm"
-          style={{
-            borderColor: appAccent || "#4AADE4",
-            background: appAccent ? `${appAccent}10` : "#4AADE410",
-            color: appPrimary || "#1B3A5C"
-          }}
+        <div
+          key={`see-also-${elementKey++}`}
+          className="see-also-box my-6 p-4 border-l-4 rounded-r-2xl text-sm font-medium bg-[#EAF4F9] dark:bg-[#122031] border-[#126B9A] text-[#162D43] dark:text-white"
         >
-          <span className="font-bold" style={{ color: appPrimary || "#1B3A5C" }}>See Also: </span>
+          <span className="font-bold text-[#126B9A] dark:text-[#38BDF8]">See Also: </span>
           {renderTextWithLinks(seeAlsoMatch[1])}
         </div>
       );
     } else if (blockquoteMatch) {
       flushParagraph(elementKey++);
       elements.push(
-        <blockquote key={`quote-${elementKey++}`} className="pl-4 border-l-4 border-gray-300 dark:border-gray-700 italic my-6 text-gray-500 dark:text-gray-400 font-sans">
+        <blockquote
+          key={`quote-${elementKey++}`}
+          className="pl-4 border-l-4 border-[#DCE7F2] dark:border-[#213750] italic my-5 text-[#52677C] dark:text-[#9EB5CA] font-sans"
+        >
           {renderTextWithLinks(blockquoteMatch[1])}
         </blockquote>
       );
     } else if (h2Match) {
       flushParagraph(elementKey++);
-      const hTitle = h2Match[1];
-      const id = hTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      
+      const hTitle = h2Match[1].trim();
+      const id = hTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+      // Subtle section pacing without mid-procedure distraction
       h2Count++;
-      // Dynamically inject an in-article ad unit right before the second major H2 heading
-      if (h2Count === 2) {
-        elements.push(
-          <AdSensePlaceholder key={`ad-in-article-${elementKey++}`} layout="in-article" />
-        );
-      }
 
       elements.push(
-        <h2 key={`h2-${elementKey++}`} id={id} className="text-2xl font-bold mt-12 mb-6 pb-2.5 border-b scroll-mt-24 text-slate-800 dark:text-white font-sans flex items-center gap-2" style={{ borderBottomColor: appAccent ? `${appAccent}30` : "#4AADE430" }}>
-          {hTitle}
+        <h2
+          key={`h2-${elementKey++}`}
+          id={id}
+          className="text-xl sm:text-2xl font-extrabold mt-10 mb-4 pb-2.5 border-b border-[#DCE7F2] dark:border-[#213750] scroll-mt-24 text-[#162D43] dark:text-white font-sans flex items-center gap-2.5"
+        >
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#EAF4F9] dark:bg-[#172A40]">
+            {getSectionIcon(id)}
+          </span>
+          <span>{hTitle}</span>
         </h2>
       );
-      // Auto-inject diagnostic table after Diagnostic Accuracy header
+
       if (id === "diagnostic-accuracy" && accuracyHtml) {
         elements.push(
-          <DiagnosticTable
-            key={`accuracy-table-${elementKey++}`} 
-            accuracy={accuracyHtml}
-          />
+          <DiagnosticTable key={`accuracy-table-${elementKey++}`} accuracy={accuracyHtml} />
         );
       }
     } else if (h3Match) {
       flushParagraph(elementKey++);
-      const hTitle = h3Match[1];
-      const id = hTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const hTitle = h3Match[1].trim();
+      const id = hTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       elements.push(
-        <h3 key={`h3-${elementKey++}`} id={id} className="text-xl font-semibold mt-8 mb-4 text-slate-800 dark:text-white scroll-mt-24 font-sans">
+        <h3
+          key={`h3-${elementKey++}`}
+          id={id}
+          className="text-lg font-bold mt-7 mb-3 text-[#162D43] dark:text-white scroll-mt-24 font-sans"
+        >
           {hTitle}
         </h3>
       );
@@ -271,43 +329,49 @@ export const renderWikiContent = (content: string, accuracyHtml?: string, title?
 };
 
 // ─── QUICK FACT SHEET COMPONENT ───
-const FactSheetWidget: React.FC<{ article: MedOrthoWikiArticle; appPrimary: string; appAccent: string }> = ({ article, appPrimary, appAccent }) => {
+const FactSheetWidget: React.FC<{ article: MedOrthoWikiArticle }> = ({ article }) => {
   const stripHtml = (html?: string): string => {
     if (!html) return "";
-    return html.replace(/<[^>]*>/g, "").trim();
+    return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
   };
 
   const cleanAccuracy = stripHtml(article.accuracy);
 
   return (
-    <div className="p-5 bg-white dark:bg-zinc-955 border border-gray-150 dark:border-zinc-900 rounded-2xl shadow-sm text-left">
-      <h3 className="font-bold text-sm text-gray-800 dark:text-white mb-4 uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 dark:border-zinc-900 pb-3">
-        <Stethoscope className="w-4 h-4" style={{ color: appPrimary }} />
+    <div className="p-5 bg-white dark:bg-[#122031] border border-[#DCE7F2] dark:border-[#213750] rounded-2xl shadow-xs text-left">
+      <h3 className="font-extrabold text-xs text-[#162D43] dark:text-white mb-4 uppercase tracking-wider flex items-center gap-2 border-b border-[#EAF2FA] dark:border-[#213750] pb-3">
+        <Stethoscope className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />
         Clinical Fact Sheet
       </h3>
-      <div className="space-y-3.5 text-xs">
-        <div className="flex justify-between py-1 border-b border-gray-50 dark:border-zinc-900">
-          <span className="text-gray-400 font-medium">Joint Region</span>
-          <span className="text-gray-900 dark:text-white font-bold">{article.category}</span>
+      <div className="space-y-3 text-xs">
+        <div className="flex justify-between items-center py-1 border-b border-[#EAF2FA] dark:border-[#213750]">
+          <span className="text-[#52677C] dark:text-[#9EB5CA] font-medium">Joint Region</span>
+          <span className="text-[#162D43] dark:text-white font-bold">{article.category}</span>
         </div>
         {article.subCategory && (
-          <div className="flex justify-between py-1 border-b border-gray-50 dark:border-zinc-900">
-            <span className="text-gray-400 font-medium">Subcategory</span>
-            <span className="text-gray-900 dark:text-white font-bold text-right max-w-[120px] truncate" title={article.subCategory}>
+          <div className="flex justify-between items-center py-1 border-b border-[#EAF2FA] dark:border-[#213750] gap-2">
+            <span className="text-[#52677C] dark:text-[#9EB5CA] font-medium shrink-0">Subcategory</span>
+            <span
+              className="text-[#162D43] dark:text-white font-bold text-right truncate max-w-[140px]"
+              title={article.subCategory}
+            >
               {article.subCategory}
             </span>
           </div>
         )}
         {article.evidence && (
-          <div className="flex justify-between py-1 border-b border-gray-50 dark:border-zinc-900">
-            <span className="text-gray-400 font-medium">Evidence</span>
-            <span className="font-bold capitalize" style={{ color: appAccent }}>{article.evidence}</span>
+          <div className="flex justify-between items-center py-1 border-b border-[#EAF2FA] dark:border-[#213750]">
+            <span className="text-[#52677C] dark:text-[#9EB5CA] font-medium">Evidence Tier</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 font-bold capitalize text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="w-3 h-3" />
+              {article.evidence}
+            </span>
           </div>
         )}
         {cleanAccuracy && (
-          <div className="flex flex-col py-1 gap-1">
-            <span className="text-gray-400 font-medium">Diagnostic Value</span>
-            <span className="text-gray-800 dark:text-white font-semibold leading-relaxed p-2 rounded-lg border" style={{ backgroundColor: `${appAccent}05`, borderColor: `${appAccent}15` }}>
+          <div className="flex flex-col pt-1 gap-1.5">
+            <span className="text-[#52677C] dark:text-[#9EB5CA] font-medium">Diagnostic Value</span>
+            <span className="text-[#162D43] dark:text-[#E2ECF5] font-semibold leading-relaxed p-2.5 rounded-xl bg-[#F4F8FC] dark:bg-[#0B1420] border border-[#DCE7F2] dark:border-[#213750]">
               {cleanAccuracy}
             </span>
           </div>
@@ -318,12 +382,12 @@ const FactSheetWidget: React.FC<{ article: MedOrthoWikiArticle; appPrimary: stri
 };
 
 // ─── FAQ ACCORDION SECTION ───
-const FAQSection: React.FC<{ article: MedOrthoWikiArticle; appPrimary: string; appAccent: string }> = ({ article, appPrimary, appAccent }) => {
+const FAQSection: React.FC<{ article: MedOrthoWikiArticle }> = ({ article }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const stripHtml = (html?: string): string => {
     if (!html) return "";
-    return html.replace(/<[^>]*>/g, "").trim();
+    return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   };
 
   const faqs = [];
@@ -356,41 +420,36 @@ const FAQSection: React.FC<{ article: MedOrthoWikiArticle; appPrimary: string; a
   if (faqs.length === 0) return null;
 
   return (
-    <div className="mt-16 pt-10 border-t border-gray-100 dark:border-zinc-900">
-      <h2 className="text-2xl font-bold mb-6 text-slate-800 dark:text-white flex items-center gap-2 font-sans">
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: appPrimary }}>
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+    <div className="mt-12 pt-8 border-t border-[#DCE7F2] dark:border-[#213750]">
+      <h2 className="text-2xl font-extrabold mb-5 text-[#162D43] dark:text-white flex items-center gap-2 font-sans">
         Frequently Asked Questions
       </h2>
-      <div className="space-y-4">
+      <div className="space-y-3">
         {faqs.map((faq, index) => {
           const isOpen = openIndex === index;
           return (
-            <div 
+            <div
               key={index}
-              className="border border-gray-100 dark:border-zinc-900 rounded-2xl overflow-hidden bg-white dark:bg-zinc-955/20 transition-all duration-300"
+              className="border border-[#DCE7F2] dark:border-[#213750] rounded-2xl overflow-hidden bg-white dark:bg-[#122031] transition-colors"
             >
               <button
+                type="button"
+                aria-expanded={isOpen}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="w-full px-6 py-4.5 text-left font-bold text-slate-800 dark:text-gray-250 flex justify-between items-center hover:bg-slate-50/50 dark:hover:bg-zinc-900/10 transition-colors"
+                className="w-full px-5 py-4 text-left font-bold text-[#162D43] dark:text-white flex justify-between items-center gap-4 hover:bg-[#F4F8FC] dark:hover:bg-[#172A40] transition-colors"
               >
-                <span className="pr-4">{faq.question}</span>
-                <span className={`transform transition-transform text-gray-400 duration-350 ${isOpen ? "rotate-180" : ""}`} style={isOpen ? { color: appPrimary } : {}}>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <span>{faq.question}</span>
+                <ChevronDown
+                  className={`w-5 h-5 shrink-0 text-[#126B9A] transition-transform duration-200 ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
-              <div 
-                className={`transition-all duration-350 ease-in-out overflow-hidden ${
-                  isOpen ? "max-h-[500px] border-t border-gray-100 dark:border-zinc-900" : "max-h-0"
-                }`}
-              >
-                <div className="p-6 text-slate-650 dark:text-gray-400 leading-relaxed text-sm bg-gray-50/30 dark:bg-zinc-955/40 font-sans">
+              {isOpen && (
+                <div className="px-5 pb-5 pt-2 text-[#42576B] dark:text-[#C5D5E4] leading-relaxed text-sm border-t border-[#EAF2FA] dark:border-[#213750] bg-[#F4F8FC]/60 dark:bg-[#0B1420]/50 font-sans">
                   {faq.answer}
                 </div>
-              </div>
+              )}
             </div>
           );
         })}
@@ -402,274 +461,300 @@ const FAQSection: React.FC<{ article: MedOrthoWikiArticle; appPrimary: string; a
 // ─── MAIN ARTICLE DETAIL PAGE COMPONENT ───
 const MedOrthoArticle: React.FC<MedOrthoArticleProps> = ({ article }) => {
   const app = getAppBySlug(article.app_id || "medortho");
-  const [showIosModal, setShowIosModal] = useState(false);
+  const iosDialogRef = useRef<HTMLDialogElement>(null);
   const [iosEmail, setIosEmail] = useState("");
   const [isIosSubmitting, setIsIosSubmitting] = useState(false);
   const [isIosSubmitted, setIsIosSubmitted] = useState(false);
-  const [relatedTests, setRelatedTests] = useState<any[]>([]);
+  const [relatedTests, setRelatedTests] = useState<RelatedTestItem[]>([]);
 
-  // Calculate dynamic reading time from the visible article content.
-  const getReadingTime = (content: string) => {
-    const words = content.split(/\s+/).length;
-    return Math.max(4, Math.ceil(words / 150)); // at least 4 min read
+  const headings = extractHeadings(article.content);
+
+  const openIosDialog = () => {
+    setIsIosSubmitted(false);
+    iosDialogRef.current?.showModal();
   };
 
-  // 3. Fetch related tests from the same category
+  const closeIosDialog = () => {
+    iosDialogRef.current?.close();
+    setIosEmail("");
+    setIsIosSubmitted(false);
+  };
+
+  const getReadingTime = (content: string) => {
+    const words = content.split(/\s+/).length;
+    return Math.max(2, Math.ceil(words / 160));
+  };
+
   useEffect(() => {
     fetch("/medortho/tests/tests_data.json")
-      .then((res) => {
-        if (res.ok) return res.json();
-        return [];
-      })
-      .then((data) => {
-        const matches = data.filter(
-          (t: any) => t.category === article.category && t.id !== article.id
-        );
-        // Keep links stable so users and crawlers see the same related resources.
-        setRelatedTests(matches.slice(0, 4));
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: RelatedTestItem[]) => {
+        setRelatedTests(relatedInCategory(data, { id: article.id, category: article.category }, 'category', 4));
       })
       .catch((err) => console.error("Error loading related tests:", err));
   }, [article.id, article.category]);
 
   const readingTime = getReadingTime(article.content);
-
-  // Extract clean hero image path
   const filename = article.image ? article.image.split("/").pop() : "";
-  const heroImageUrl = article.image ? `/medortho/tests/images/${filename}` : null;
+  const heroImageUrl = filename ? `/medortho/tests/images/${filename}` : null;
+  const imgMeta = filename
+    ? imageMetadata[filename as keyof typeof imageMetadata]
+    : undefined;
 
   return (
     <div className="text-left">
-      {/* Dynamic Portal Injection to Right Sidebar */}
+      {/* Right Sidebar Desktop Portal */}
       <RightSidebarPortal>
-        <div className="space-y-8">
-          <StickyTOC content={article.content} appPrimary={app?.theme.primary || "#1B3A5C"} />
-          <FactSheetWidget article={article} appPrimary={app?.theme.primary || "#1B3A5C"} appAccent={app?.theme.accent || "#4AADE4"} />
-          {/* Sidebar Download app card */}
-          <div 
-            className="p-5 rounded-2xl border text-left"
-            style={{
-              background: `linear-gradient(135deg, ${app?.theme.accent || "#4AADE4"}10, ${app?.theme.primary || "#1B3A5C"}08)`,
-              borderColor: `${app?.theme.accent || "#4AADE4"}20`
-            }}
-          >
-            <h3 className="font-bold text-sm mb-2" style={{ color: app?.theme.primary }}>Practice On Mobile</h3>
-            <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-              Unlock clinical examination video guides, bookmarking, and 700+ MCQs. Get the MedOrtho App.
+        <div className="space-y-6">
+          <StickyTOC content={article.content} />
+          <FactSheetWidget article={article} />
+
+          <div className="p-5 rounded-2xl border border-[#DCE7F2] dark:border-[#213750] bg-gradient-to-br from-[#EAF4F9] to-white dark:from-[#122031] dark:to-[#172A40] text-left">
+            <h3 className="font-extrabold text-sm mb-1.5 text-[#162D43] dark:text-white">
+              Practice On Mobile
+            </h3>
+            <p className="text-xs text-[#52677C] dark:text-[#9EB5CA] mb-4 leading-relaxed">
+              Unlock interactive Arcade drills, clinical cases, and offline surgical instruments on Android.
             </p>
-            <a 
-              href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam" 
-              target="_blank" 
+            <a
+              href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam"
+              target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-full py-2 text-white rounded-full text-xs font-bold transition-all shadow-sm"
-              style={{
-                backgroundColor: app?.theme.primary,
-                boxShadow: `0 4px 12px ${app?.theme.primary + "20"}`
-              }}
+              className="inline-flex items-center justify-center w-full min-h-[40px] py-2 bg-[#126B9A] hover:bg-[#1B3A5C] text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
             >
               Get Android App
             </a>
           </div>
-          {/* Sticky Sidebar Ad Unit */}
-          <AdSensePlaceholder layout="sidebar" className="my-6" />
+
+          <AdSensePlaceholder layout="sidebar" className="my-4" />
         </div>
       </RightSidebarPortal>
 
-      {/* Main Column Layout */}
-      <article className="prose-headings:font-sans">
-        <div className="mb-8">
-          {/* Breadcrumbs */}
-          <nav className="flex items-center gap-2 text-xs text-gray-400 mb-6 font-medium">
-            <Link to="/medortho" className="hover:underline transition-colors" style={{ color: app?.theme.primary || "#1B3A5C" }}>MedOrtho Hub</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link to={`/medortho/${article.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="hover:underline transition-colors" style={{ color: app?.theme.primary || "#1B3A5C" }}>
+      {/* Main Clinical Reading Column */}
+      <article className="mx-auto max-w-[68ch]">
+        {/* Header Card */}
+        <div className="mb-6">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-[#52677C] dark:text-[#9EB5CA] mb-4 font-semibold"
+          >
+            <Link to="/medortho" className="text-[#126B9A] dark:text-[#38BDF8] hover:underline">
+              MedOrtho
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            <Link
+              to="/medortho/special-tests"
+              className="text-[#126B9A] dark:text-[#38BDF8] hover:underline"
+            >
+              Special Tests
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            <Link
+              to={`/medortho/${article.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+              className="text-[#126B9A] dark:text-[#38BDF8] hover:underline"
+            >
               {article.category}
             </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-slate-650 dark:text-gray-300 font-semibold truncate max-w-[150px]">{article.title}</span>
+            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            <span className="text-[#162D43] dark:text-white font-bold truncate max-w-[200px]">
+              {article.title}
+            </span>
           </nav>
 
-          {/* Title */}
-          <h1 className="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight text-gray-900 dark:text-white leading-tight font-sans">
+          <h1 className="text-3xl md:text-5xl font-extrabold mb-5 tracking-tight text-[#162D43] dark:text-white leading-[1.1]">
             {article.title}
           </h1>
 
-          {/* Upgraded Meta Bar */}
-          <div className="flex flex-wrap items-center gap-y-3.5 gap-x-6 py-4.5 border-y border-gray-100 dark:border-zinc-900 text-xs font-medium text-slate-500">
+          <div className="flex flex-wrap items-center gap-y-2.5 gap-x-5 py-3.5 border-y border-[#DCE7F2] dark:border-[#213750] text-xs font-semibold text-[#52677C] dark:text-[#9EB5CA]">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-slate-400" />
+              <Clock className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />
               {readingTime} Min Read
             </span>
             <span className="flex items-center gap-1.5">
-              <Shield className="w-4 h-4 text-slate-400" />
-              Category: <strong className="text-slate-700 dark:text-gray-350">{article.category} Examination</strong>
+              <Shield className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />
+              Region: <strong className="text-[#162D43] dark:text-white">{article.category}</strong>
             </span>
+            {article.subCategory && (
+              <span className="rounded-full bg-[#EAF4F9] dark:bg-[#172A40] px-2.5 py-0.5 text-[#126B9A] dark:text-[#38BDF8] font-bold">
+                {article.subCategory}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Top Banner Ad Unit */}
-        <AdSensePlaceholder layout="banner" className="mb-8" />
-
-        {/* Hero Image Demonstration */}
+        {/* Hero Clinical Demonstration Image (Uncropped with intrinsic dimensions) */}
         {heroImageUrl && (
-          <div className="my-8">
-            <div className="rounded-3xl overflow-hidden border border-gray-100 dark:border-zinc-900 shadow-sm max-w-full">
-              <img 
+          <figure className="my-6">
+            <div className="rounded-3xl overflow-hidden border border-[#DCE7F2] dark:border-[#213750] bg-white dark:bg-[#122031] p-3 shadow-sm">
+              <img
                 src={heroImageUrl}
-                width={imageMetadata[heroImageUrl.split('/').pop() as keyof typeof imageMetadata]?.width}
-                height={imageMetadata[heroImageUrl.split('/').pop() as keyof typeof imageMetadata]?.height}
+                width={imgMeta?.width}
+                height={imgMeta?.height}
                 fetchPriority="high"
                 decoding="async"
                 alt={`${article.title} ${article.category} orthopedic special test demonstration`}
-                className="w-full h-auto max-h-[550px] object-contain mx-auto block bg-slate-50/30 dark:bg-zinc-900/5"
+                className="w-full h-auto max-h-[480px] object-contain mx-auto block rounded-2xl bg-[#F4F8FC] dark:bg-[#0B1420]"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = "none";
                 }}
               />
             </div>
-            <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500 font-medium max-w-2xl mx-auto italic">
-              {article.title} clinical examination demonstration for the {article.category} region.
-            </p>
-          </div>
+            <figcaption className="mt-2.5 text-center text-xs text-[#52677C] dark:text-[#9EB5CA] font-medium">
+              {article.title} clinical examination demonstration — {article.category} region.
+            </figcaption>
+          </figure>
         )}
 
-        {/* Raw text-only ads slot placeholder removed as requested, keeping it clean */}
+        {/* Mobile Expandable Jump TOC (visible below xl breakpoint) */}
+        {headings.length > 0 && (
+          <details className="xl:hidden mb-6 rounded-2xl border border-[#DCE7F2] dark:border-[#213750] bg-white dark:bg-[#122031] p-4 shadow-xs group">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-bold text-sm text-[#162D43] dark:text-white">
+              <span className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />
+                Jump to Clinical Section
+              </span>
+              <ChevronDown className="w-4 h-4 text-[#126B9A] transition-transform group-open:rotate-180" />
+            </summary>
+            <nav aria-label="Mobile section navigation" className="mt-3 pt-3 border-t border-[#EAF2FA] dark:border-[#213750] grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {headings.map((h) => (
+                <a
+                  key={h.id}
+                  href={`#${h.id}`}
+                  className="rounded-xl px-3 py-2 text-xs font-semibold text-[#126B9A] dark:text-[#38BDF8] bg-[#F4F8FC] dark:bg-[#0B1420] hover:underline"
+                >
+                  {h.title}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
 
-        {/* Main Content Area */}
-        <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-slate-800 dark:prose-headings:text-white">
-          {renderWikiContent(article.content, article.accuracy, article.title, article.category, app?.theme.primary, app?.theme.accent)}
+        {/* Main Content Body wrapped in crisp clinical surface card */}
+        <div className="rounded-3xl border border-[#DCE7F2] dark:border-[#213750] bg-white dark:bg-[#122031] p-6 sm:p-8 shadow-xs">
+          {renderWikiContent(
+            article.content,
+            article.accuracy,
+            article.title,
+            article.category,
+            app?.theme.primary,
+            app?.theme.accent
+          )}
         </div>
 
-        {/* Bottom Horizontal Ad Unit */}
-        <AdSensePlaceholder layout="multiplex" className="my-10" />
+        {/* Calm Bottom Ad Unit (after full clinical content) */}
+        <div className="my-8 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
+          <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            Advertisement
+          </p>
+          <AdSensePlaceholder layout="multiplex" className="my-0" />
+        </div>
 
-        {/* Dynamic App CTA Banner */}
-        <div 
-          id="download-cta" 
-          className="mt-14 p-8 bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-zinc-950/20 dark:to-zinc-900/20 border rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm"
-          style={{ borderColor: `${app?.theme.accent}20` }}
+        {/* Mobile App CTA Banner */}
+        <div
+          id="download-cta"
+          className="mt-10 p-6 sm:p-8 bg-gradient-to-br from-[#162D43] to-[#126B9A] rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 text-white shadow-lg"
         >
           <div className="flex items-start gap-4 text-left">
-            <div 
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-md"
-              style={{ backgroundColor: app?.theme.primary }}
-            >
-              <Stethoscope className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center flex-shrink-0">
+              <Stethoscope className="w-6 h-6 text-sky-200" />
             </div>
             <div>
-              <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5 font-sans">
-                Watch Clinical Video Demonstration
-              </h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed max-w-xl font-sans">
-                Download the MedOrtho mobile app to access the step-by-step video demonstration guide, practice 700+ MCQs, and access 700+ surgical instruments library offline.
+              <h3 className="text-lg sm:text-xl font-extrabold text-white mb-1">
+                Practice Orthopedic Examination On Mobile
+              </h3>
+              <p className="text-xs sm:text-sm text-sky-100/90 leading-relaxed max-w-md">
+                Download MedOrtho for interactive cases, Arcade Saga drills, and offline access to special tests &amp; 380 surgical instruments.
               </p>
             </div>
           </div>
-          <div className="flex flex-row gap-4 items-center flex-shrink-0">
-            <a 
-              href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="hover:scale-105 transition-transform duration-300"
+          <div className="flex flex-row gap-3 items-center flex-shrink-0">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.prateek.orthoexam"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:scale-105 transition-transform duration-200"
             >
-              <img 
-                src={googlePlayBadge} 
-                alt="Get it on Google Play" 
-                className="h-12 md:h-14 w-auto object-contain"
+              <img
+                src={googlePlayBadge}
+                alt="Get it on Google Play"
+                className="h-12 w-auto object-contain"
               />
             </a>
-            <button 
-              onClick={() => setShowIosModal(true)} 
-              className="hover:scale-105 transition-transform duration-300"
+            <button
+              type="button"
+              onClick={openIosDialog}
+              className="hover:scale-105 transition-transform duration-200"
             >
-              <img 
-                src={appStoreBadge} 
-                alt="Download on the App Store" 
-                className="h-11 md:h-13 w-auto object-contain"
+              <img
+                src={appStoreBadge}
+                alt="Download on the App Store"
+                className="h-10 w-auto object-contain"
               />
             </button>
           </div>
         </div>
 
         {/* Dynamic FAQ Accordion */}
-        <FAQSection article={article} appPrimary={app?.theme.primary || "#1B3A5C"} appAccent={app?.theme.accent || "#4AADE4"} />
+        <FAQSection article={article} />
 
         {/* References */}
         {article.references && article.references.length > 0 && (
-          <div className="mt-16 pt-10 border-t border-gray-100 dark:border-zinc-900">
-            <h2 className="text-2xl font-bold mb-6 text-slate-800 dark:text-white font-sans flex items-center gap-2">
-              <BookOpen className="w-6 h-6" style={{ color: app?.theme.primary }} />
+          <div className="mt-12 pt-8 border-t border-[#DCE7F2] dark:border-[#213750]">
+            <h2 className="text-2xl font-extrabold mb-5 text-[#162D43] dark:text-white flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#126B9A] dark:text-[#38BDF8]" />
               References
             </h2>
-            <ol className="list-decimal pl-5 space-y-3.5 text-gray-500 dark:text-gray-400 text-[15px] font-sans">
+            <ol className="list-decimal pl-5 space-y-2.5 text-[#52677C] dark:text-[#9EB5CA] text-sm">
               {article.references.map((ref, idx) => (
-                <li key={idx} className="leading-relaxed pl-1.5">{ref}</li>
+                <li key={idx} className="leading-relaxed pl-1">
+                  {ref}
+                </li>
               ))}
             </ol>
           </div>
         )}
 
-        {/* Related Tests Grid (Priority 2, H) */}
+        {/* Related Tests Grid */}
         {relatedTests.length > 0 && (
-          <div className="mt-20 pt-10 border-t border-gray-100 dark:border-zinc-900">
-            <h2 className="text-2xl font-bold mb-8 text-slate-800 dark:text-white font-sans flex items-center gap-2">
-              <Stethoscope className="w-6 h-6" style={{ color: app?.theme.primary }} />
-              Further Clinical Exploration
+          <div className="mt-14 pt-8 border-t border-[#DCE7F2] dark:border-[#213750]">
+            <h2 className="text-2xl font-extrabold mb-6 text-[#162D43] dark:text-white flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-[#126B9A] dark:text-[#38BDF8]" />
+              More {article.category} Special Tests
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {relatedTests.map((t) => {
                 const rSlug = (t.title || "")
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, "-")
                   .replace(/(^-|-$)/g, "");
-                
                 const rFilename = t.image1 ? t.image1.split("/").pop() : "";
-                const rImgUrl = t.image1 ? `/medortho/tests/images/${rFilename}` : null;
+                const rImgUrl = rFilename ? `/medortho/tests/images/${rFilename}` : null;
 
                 return (
                   <Link
                     key={t.id}
                     to={`/medortho/tests/${rSlug}`}
-                    className="group flex flex-col h-full bg-white dark:bg-zinc-950 border border-gray-100 dark:border-zinc-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
-                    style={{
-                      borderColor: "rgba(226, 232, 240, 0.8)",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (app) e.currentTarget.style.borderColor = `${app.theme.accent}30`;
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "rgba(226, 232, 240, 0.8)";
-                    }}
+                    className="group flex flex-col h-full bg-white dark:bg-[#122031] border border-[#DCE7F2] dark:border-[#213750] rounded-2xl overflow-hidden shadow-xs hover:border-[#126B9A] hover:shadow-md transition-all duration-200"
                   >
-                    <div className="relative h-28 bg-slate-50 dark:bg-zinc-900 overflow-hidden flex items-center justify-center">
+                    <div className="relative h-28 bg-[#F4F8FC] dark:bg-[#0B1420] overflow-hidden flex items-center justify-center p-2">
                       {rImgUrl ? (
-                        <img 
-                           src={rImgUrl}
+                        <img
+                          src={rImgUrl}
                           alt={t.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                           loading="lazy"
                         />
                       ) : (
-                        <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: `${app?.theme.accent}05`, color: app?.theme.primary }}>
-                          <Stethoscope className="w-5 h-5" />
-                        </div>
+                        <Stethoscope className="w-5 h-5 text-[#126B9A]/50" />
                       )}
                     </div>
-                    <div className="p-4 flex-grow flex flex-col">
-                      <span className="text-[10px] font-bold uppercase tracking-wider mb-1.5 block" style={{ color: app?.theme.accent }}>
-                        {t.category} Examination
+                    <div className="p-3.5 flex-grow flex flex-col">
+                      <span className="text-[10px] font-bold uppercase tracking-wider mb-1 block text-[#126B9A] dark:text-[#38BDF8]">
+                        {t.category}
                       </span>
-                      <h4 
-                        className="font-bold text-sm text-gray-800 dark:text-white line-clamp-2 leading-snug transition-colors"
-                        style={{ color: "inherit" }}
-                        onMouseEnter={(e) => {
-                          if (app) e.currentTarget.style.color = app.theme.primary;
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = "inherit";
-                        }}
-                      >
+                      <h3 className="font-bold text-xs sm:text-sm text-[#162D43] dark:text-white line-clamp-2 leading-snug group-hover:text-[#126B9A] dark:group-hover:text-[#38BDF8]">
                         {t.title}
-                      </h4>
+                      </h3>
                     </div>
                   </Link>
                 );
@@ -679,114 +764,84 @@ const MedOrthoArticle: React.FC<MedOrthoArticleProps> = ({ article }) => {
         )}
       </article>
 
-      {/* iOS Coming Soon Modal */}
-      <AnimatePresence>
-        {showIosModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                setShowIosModal(false);
-                setIsIosSubmitted(false);
-                setIosEmail("");
+      {/* Native Accessible iOS Coming Soon Dialog */}
+      <dialog
+        ref={iosDialogRef}
+        aria-labelledby="mo-article-ios-title"
+        onClick={(e) => {
+          if (e.target === iosDialogRef.current) closeIosDialog();
+        }}
+        className="w-full max-w-md rounded-3xl border border-[#DCE7F2] bg-white p-8 text-[#162D43] shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          onClick={closeIosDialog}
+          aria-label="Close iOS notification dialog"
+          className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        {!isIosSubmitted ? (
+          <div className="text-center">
+            <h3 id="mo-article-ios-title" className="text-2xl font-extrabold text-[#162D43]">
+              iOS Version Coming Soon
+            </h3>
+            <p className="mt-2 text-sm text-[#52677C] leading-relaxed">
+              Our team is bringing MedOrtho to iPhone and iPad. Leave your email to be notified when it goes live.
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!iosEmail) return;
+                setIsIosSubmitting(true);
+                try {
+                  await (supabase as unknown as UntypedTableClient)
+                    .from("ios_notifications")
+                    .insert([{ email: iosEmail, app_id: "medortho", app_name: "MedOrtho" }]);
+                } catch {
+                  // Ignore offline/preview RLS error
+                } finally {
+                  setIsIosSubmitting(false);
+                  setIsIosSubmitted(true);
+                }
               }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: "spring", duration: 0.5 }}
-              className="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl p-8 border border-slate-100 dark:border-gray-800 shadow-2xl z-10 overflow-hidden text-slate-800 dark:text-slate-100"
+              className="mt-6 space-y-3"
             >
+              <label htmlFor="mo-article-ios-email" className="sr-only">
+                Email address for iOS release updates
+              </label>
+              <input
+                id="mo-article-ios-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={iosEmail}
+                onChange={(e) => setIosEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="h-12 w-full rounded-xl border border-[#DCE7F2] px-4 text-center text-sm text-[#162D43] focus:border-[#126B9A] focus:outline-none"
+              />
               <button
-                onClick={() => {
-                  setShowIosModal(false);
-                  setIsIosSubmitted(false);
-                  setIosEmail("");
-                }}
-                className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-50 dark:hover:bg-gray-805"
+                type="submit"
+                disabled={isIosSubmitting}
+                className="w-full h-12 rounded-xl bg-[#126B9A] hover:bg-[#1B3A5C] text-white font-bold text-sm transition-colors disabled:opacity-50"
               >
-                <X className="w-5 h-5" />
+                {isIosSubmitting ? "Saving..." : "Get Notified on Release"}
               </button>
-
-              <div className="text-center">
-                <div className="w-16 h-16 bg-slate-50 dark:bg-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-slate-100 dark:border-gray-700 shadow-sm">
-                  <svg className="w-8 h-8 text-slate-800 dark:text-white" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.71,19.5 C17.88,20.74 17,21.95 15.66,21.97 C14.32,22 13.89,21.18 12.37,21.18 C10.84,21.18 10.37,21.95 9.1,22 C7.79,22.05 6.8,20.68 5.96,19.47 C4.25,17 2.94,12.45 4.7,9.39 C5.57,7.87 7.13,6.91 8.82,6.88 C10.1,6.86 11.32,7.75 12.11,7.75 C12.89,7.75 14.37,6.68 15.92,6.84 C16.57,6.87 18.39,7.1 19.56,8.82 C19.47,8.88 17.39,10.1 17.41,12.63 C17.44,15.65 20.06,16.66 20.1,16.67 C20.08,16.74 19.67,18.11 18.71,19.5 M15.97,4.17 C16.63,3.37 17.07,2.28 16.95,1 C16,1.04 14.9,1.6 14.24,2.38 C13.68,3.04 13.19,4.14 13.34,5.39 C14.39,5.47 15.4,4.88 15.97,4.17 Z" />
-                  </svg>
-                </div>
-
-                {!isIosSubmitted ? (
-                  <>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3 font-sans">
-                      iOS Version Coming Soon
-                    </h3>
-                    <p className="text-slate-500 dark:text-gray-400 text-sm leading-relaxed mb-6 font-sans">
-                      Our team is currently developing the iOS app for MedOrtho to bring the ultimate clinical learning experience to your iPhone and iPad.
-                      <br /><br />
-                      Leave your email below and be the first to know when it goes live on the App Store!
-                    </p>
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        if (!iosEmail) return;
-                        setIsIosSubmitting(true);
-                        try {
-                          await supabase
-                            .from("ios_notifications")
-                            .insert([{ email: iosEmail, app_id: "medortho", app_name: "MedOrtho" }]);
-                        } catch (err) {
-                          console.log("Database insert simulated:", err);
-                        } finally {
-                          setIsIosSubmitting(false);
-                          setIsIosSubmitted(true);
-                        }
-                      }}
-                      className="space-y-3"
-                    >
-                      <input
-                        type="email"
-                        required
-                        value={iosEmail}
-                        onChange={(e) => setIosEmail(e.target.value)}
-                        placeholder="Enter your email address"
-                        className="w-full h-12 px-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-800 dark:text-white text-sm text-center"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isIosSubmitting}
-                        className="w-full h-12 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
-                      >
-                        {isIosSubmitting ? "Saving..." : "Get Notified on Release"}
-                      </button>
-                    </form>
-                  </>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="py-4"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-500 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-100 dark:border-emerald-900/30 shadow-sm">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    </div>
-                    <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2 font-sans">You're on the list!</h4>
-                    <p className="text-slate-500 dark:text-gray-400 text-sm max-w-xs mx-auto leading-relaxed font-sans">
-                      Thank you! We will email you at <strong>{iosEmail}</strong> as soon as we release the iOS version of MedOrtho.
-                    </p>
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
+            </form>
+          </div>
+        ) : (
+          <div className="py-4 text-center">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+              <Check className="h-6 w-6" />
+            </div>
+            <h4 className="text-xl font-extrabold text-[#162D43]">You&apos;re on the list!</h4>
+            <p className="mt-2 text-sm text-[#52677C]">
+              Thank you! We will email <strong>{iosEmail}</strong> as soon as MedOrtho launches on iOS.
+            </p>
           </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </div>
   );
 };

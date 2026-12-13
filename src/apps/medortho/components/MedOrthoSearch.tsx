@@ -1,5 +1,5 @@
 import React from "react";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 interface MedOrthoSearchProps {
@@ -8,24 +8,37 @@ interface MedOrthoSearchProps {
   placeholder?: string;
 }
 
-const MedOrthoSearch: React.FC<MedOrthoSearchProps> = ({ 
-  value, 
-  onChange, 
-  placeholder = "Search for orthopedic conditions, tests, or anatomy..." 
+const MedOrthoSearch: React.FC<MedOrthoSearchProps> = ({
+  value,
+  onChange,
+  placeholder = "Search for orthopedic conditions, tests, or anatomy...",
 }) => {
   return (
-    <div className="relative w-full max-w-2xl mx-auto mb-12">
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 z-10">
-        <Search className="w-full h-full" />
+    <div className="relative mx-auto mb-8 w-full max-w-2xl">
+      <label htmlFor="wiki-search-input" className="sr-only">
+        {placeholder}
+      </label>
+      <div className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-[#126b9a] dark:text-[#38bdf8]">
+        <Search className="h-full w-full" />
       </div>
       <Input
         id="wiki-search-input"
-        type="text"
+        type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="pl-12 h-14 text-lg bg-white border-slate-200/80 shadow-md rounded-2xl w-full focus-visible:ring-blue-500/20 text-slate-800 placeholder:text-slate-400 transition-all duration-300 hover:border-slate-300"
+        className="h-14 w-full rounded-2xl border-[#dce7f2] bg-white pl-12 pr-12 text-base text-[#162d43] shadow-[0_12px_32px_rgba(22,45,67,0.08)] placeholder:text-[#647b91] transition-all duration-200 hover:border-[#126b9a]/50 focus-visible:border-[#126b9a] focus-visible:ring-2 focus-visible:ring-[#25add0]/25 dark:border-[#213750] dark:bg-[#122031] dark:text-white dark:placeholder:text-[#9eb5ca] sm:text-lg"
       />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear search query"
+          className="absolute right-3 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 };

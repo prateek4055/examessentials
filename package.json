@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/medortho-image-metadata.js && node scripts/generate-sitemap.js && node scripts/generate-product-thumbnails.js",
+    "prebuild": "node scripts/instrument-image-manifest.js && node scripts/medortho-image-metadata.js && node scripts/generate-sitemap.js && node scripts/generate-product-thumbnails.js",
     "build": "vite build",
     "postbuild": "node scripts/prerender.js",
     "build:dev": "vite build --mode development",

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, ChevronDown, ChevronRight, BookOpen, Activity, Stethoscope } from "lucide-react";
+import { Search, ChevronDown, ChevronRight, BookOpen, Activity, Stethoscope, Layers3 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { MedAppData } from "../data/medicalAppsData";
 
@@ -83,15 +83,25 @@ const getNavigation = (appId: string): NavNode[] => {
   return WIKI_NAVIGATION;
 };
 
-const NavTreeItem = ({ node, level = 0, appId }: { node: NavNode; level?: number, appId: string }) => {
+const NavTreeItem = ({
+  node,
+  level = 0,
+  appId,
+  onNavigate,
+}: {
+  node: NavNode;
+  level?: number;
+  appId: string;
+  onNavigate?: () => void;
+}) => {
   const [isOpen, setIsOpen] = useState(true);
   const hasChildren = node.children && node.children.length > 0;
   const location = useLocation();
 
   const getPath = (originalPath?: string) => {
-      if (!originalPath) return undefined;
-      if (originalPath.startsWith("/medortho")) return originalPath;
-      return originalPath.replace("category=Med", `category=${appId}`);
+    if (!originalPath) return undefined;
+    if (originalPath.startsWith("/medortho")) return originalPath;
+    return originalPath.replace("category=Med", `category=${appId}`);
   };
 
   const isActive = (path?: string) => {
@@ -101,98 +111,158 @@ const NavTreeItem = ({ node, level = 0, appId }: { node: NavNode; level?: number
     if (cleanPath.includes("?")) {
       return location.pathname + location.search === cleanPath;
     }
-    // Remove trailing slashes for comparison
     const normLocation = location.pathname.replace(/\/$/, "");
     const normPath = cleanPath.replace(/\/$/, "");
     return normLocation === normPath;
   };
 
-  return (
-    <div className="flex flex-col">
-      <div 
-        className={`flex items-center py-2 px-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer ${level === 0 ? "font-semibold text-gray-800 dark:text-gray-200" : "text-gray-600 dark:text-gray-400 text-sm"}`}
-        onClick={() => hasChildren && setIsOpen(!isOpen)}
-        style={{ paddingLeft: `${level * 12 + 8}px` }}
-      >
-        {hasChildren && (
-          <span className="mr-1">
-            {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-          </span>
-        )}
-        {!hasChildren && <span className="mr-5 inline-block" />}
-        
-        {node.icon && <span className="mr-2 opacity-70">{node.icon}</span>}
-        
-        {node.path ? (
-          <Link 
-            to={getPath(node.path)!} 
-            onClick={(e) => e.stopPropagation()} 
-            className={`flex-1 hover:text-primary transition-colors ${isActive(node.path) ? 'text-primary font-semibold' : ''}`}
-          >
+  if (hasChildren) {
+    return (
+      <div className="mb-3 flex flex-col">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          className="flex items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-extrabold uppercase tracking-wider text-[#52677C] hover:bg-[#F4F8FC] hover:text-[#162D43] dark:text-[#9EB5CA] dark:hover:bg-[#172A40] dark:hover:text-white transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            {node.icon && <span className="text-[#126B9A] dark:text-[#38BDF8]">{node.icon}</span>}
             {node.title}
-          </Link>
-        ) : (
-          <span className="flex-1">{node.title}</span>
+          </span>
+          {isOpen ? (
+            <ChevronDown className="w-4 h-4 opacity-70" />
+          ) : (
+            <ChevronRight className="w-4 h-4 opacity-70" />
+          )}
+        </button>
+
+        {isOpen && (
+          <div className="mt-1 flex flex-col space-y-0.5 pl-2">
+            {node.children!.map((child, idx) => (
+              <NavTreeItem
+                key={idx}
+                node={child}
+                level={level + 1}
+                appId={appId}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
         )}
       </div>
+    );
+  }
 
-      {hasChildren && isOpen && (
-        <div className="flex flex-col mt-1">
-          {node.children!.map((child, idx) => (
-            <NavTreeItem key={idx} node={child} level={level + 1} appId={appId} />
-          ))}
-        </div>
-      )}
-    </div>
+  const target = getPath(node.path) || "#";
+  const active = isActive(node.path);
+
+  return (
+    <Link
+      to={target}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+        active
+          ? "bg-[#EAF4F9] text-[#126B9A] font-bold border-l-2 border-[#126B9A] dark:bg-[#172A40] dark:text-[#38BDF8] dark:border-[#38BDF8]"
+          : "text-[#42576B] hover:bg-[#F4F8FC] hover:text-[#162D43] dark:text-[#9EB5CA] dark:hover:bg-[#122031] dark:hover:text-white"
+      }`}
+    >
+      {node.title}
+    </Link>
   );
 };
 
 interface MedWikiSidebarProps {
   app: MedAppData;
   className?: string;
+  onNavigate?: () => void;
 }
 
-const MedWikiSidebar: React.FC<MedWikiSidebarProps> = ({ app, className = "" }) => {
+const MedWikiSidebar: React.FC<MedWikiSidebarProps> = ({
+  app,
+  className = "",
+  onNavigate,
+}) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const inputId = `${app.id}-sidebar-search`;
+
   return (
-    <div className={`flex flex-col h-full bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 p-4 overflow-y-auto ${className}`}>
-      <div className="mb-6">
-        <Link to={`/${app.slug}`} className="flex items-center gap-2.5 mb-4 group">
+    <div
+      className={`flex flex-col h-full bg-white dark:bg-[#0F1B2B] border-r border-[#DCE7F2] dark:border-[#213750] p-4 overflow-y-auto ${className}`}
+    >
+      <div className="mb-5">
+        <Link
+          to={`/${app.slug}`}
+          onClick={onNavigate}
+          className="flex items-center gap-2.5 mb-4 group"
+        >
           <img
             src={app.logo}
             alt={app.name}
-            className="w-7 h-7 rounded-lg object-contain bg-slate-50 dark:bg-slate-800 p-0.5 border border-black/[0.06] shadow-sm"
+            className="w-8 h-8 rounded-xl object-contain bg-[#F4F8FC] dark:bg-[#122031] p-1 border border-[#DCE7F2] dark:border-[#213750] shadow-xs"
           />
-          <h2 className="text-xl font-bold bg-clip-text text-transparent group-hover:opacity-90 transition-opacity" style={{ 
-              backgroundImage: `linear-gradient(to right, ${app.theme.primary}, ${app.theme.accent})` 
-          }}>
-            {app.name} Wiki
-          </h2>
+          <div>
+            <span className="block text-base font-extrabold tracking-tight text-[#162D43] dark:text-white group-hover:text-[#126B9A]">
+              {app.name}
+            </span>
+            <span className="block text-[11px] font-semibold text-[#52677C] dark:text-[#9EB5CA]">
+              Clinical Reference
+            </span>
+          </div>
         </Link>
-        <form role="search" className="relative" onSubmit={(event) => {
-          event.preventDefault();
-          navigate(`/${app.slug}/special-tests${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`);
-        }}>
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input name="q" aria-label={`Search ${app.name} tests`} value={query} onChange={event => setQuery(event.target.value)}
-            placeholder={`Search ${app.name} Wiki...`} 
-            className="pl-9 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+        <form
+          role="search"
+          className="relative"
+          onSubmit={(event) => {
+            event.preventDefault();
+            navigate(
+              `/${app.slug}/special-tests${
+                query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""
+              }`
+            );
+            onNavigate?.();
+          }}
+        >
+          <label htmlFor={inputId} className="sr-only">
+            Search {app.name} tests
+          </label>
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#126B9A] dark:text-[#38BDF8]" />
+          <Input
+            id={inputId}
+            name="q"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={`Search ${app.name} tests...`}
+            className="pl-9 h-10 bg-[#F4F8FC] dark:bg-[#122031] border-[#DCE7F2] dark:border-[#213750] rounded-xl text-sm text-[#162D43] dark:text-white"
           />
         </form>
       </div>
 
-      <nav className="flex-1">
+      <nav className="flex-1" aria-label={`${app.name} sections`}>
         {getNavigation(app.id).map((node, idx) => (
-          <NavTreeItem key={idx} node={node} appId={app.id} />
+          <NavTreeItem
+            key={idx}
+            node={node}
+            appId={app.id}
+            onNavigate={onNavigate}
+          />
         ))}
       </nav>
-      
-      <div className="mt-8 pt-4 border-t border-gray-200 dark:border-gray-800">
-        <p className="text-xs text-center text-gray-500">
-          Medical Education Resource
-        </p>
-      </div>
+
+      {app.id === "medortho" && (
+        <div className="mt-4 pt-4 border-t border-[#DCE7F2] dark:border-[#213750] space-y-2">
+          <Link
+            to="/medanat"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-xl bg-[#EAF4F9] dark:bg-[#172A40] px-3 py-2.5 text-xs font-bold text-[#126B9A] dark:text-[#38BDF8] hover:opacity-90"
+          >
+            <Layers3 className="w-4 h-4 shrink-0" />
+            Explore 3D Anatomy Atlas →
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 interface ArticleCardProps {
   title: string;
@@ -10,38 +9,38 @@ interface ArticleCardProps {
   slug: string;
 }
 
-const MedOrthoArticleCard: React.FC<ArticleCardProps> = ({ 
-  title, 
-  category, 
-  excerpt, 
-  slug 
+const MedOrthoArticleCard: React.FC<ArticleCardProps> = ({
+  title,
+  category,
+  excerpt,
+  slug,
 }) => {
   return (
-    <Link 
+    <Link
       to={`/medortho/${slug}`}
-      className="group block p-6 bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-2xl shadow-sm hover:shadow-xl hover:border-blue-200 dark:hover:border-blue-800/50 transition-all duration-300"
+      className="group block p-5 bg-white dark:bg-[#122031] border border-[#DCE7F2] dark:border-[#213750] rounded-2xl shadow-xs hover:shadow-lg hover:border-[#126B9A] transition-all duration-200"
     >
       <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between mb-4">
-          <Badge variant="secondary" className="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border-none font-medium px-2.5 py-0.5 rounded-full text-xs">
+        <div className="flex items-center justify-between mb-3">
+          <span className="inline-flex items-center rounded-full bg-[#EAF4F9] dark:bg-[#172A40] px-2.5 py-0.5 text-[11px] font-bold text-[#126B9A] dark:text-[#38BDF8]">
             {category}
-          </Badge>
-          <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-zinc-800 flex items-center justify-center group-hover:bg-blue-500 transition-colors">
-            <BookOpen className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+          </span>
+          <div className="w-8 h-8 rounded-full bg-[#F4F8FC] dark:bg-[#0B1420] flex items-center justify-center group-hover:bg-[#126B9A] transition-colors">
+            <BookOpen className="w-4 h-4 text-[#126B9A] group-hover:text-white transition-colors" />
           </div>
         </div>
-        
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 leading-tight">
+
+        <h3 className="text-lg font-extrabold text-[#162D43] dark:text-white mb-2 group-hover:text-[#126B9A] dark:group-hover:text-[#38BDF8] transition-colors line-clamp-2 leading-snug">
           {title}
         </h3>
-        
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 flex-grow line-clamp-3 leading-relaxed">
+
+        <p className="text-xs sm:text-sm text-[#52677C] dark:text-[#9EB5CA] mb-4 flex-grow line-clamp-2 leading-relaxed">
           {excerpt}
         </p>
-        
-        <div className="flex items-center text-sm font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
-          <span>Read Article</span>
-          <ArrowRight className="w-4 h-4 ml-1.5" />
+
+        <div className="flex items-center text-xs font-bold text-[#126B9A] dark:text-[#38BDF8] group-hover:translate-x-1 transition-transform">
+          <span>Read Clinical Entry</span>
+          <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
         </div>
       </div>
     </Link>

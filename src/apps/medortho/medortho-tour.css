@@ -1,0 +1,746 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+
+/* Continuous pearl and midnight studio with sapphire accents. */
+.mo-tour[data-theme] {
+  --mo-canvas: #f5f7fb;
+  --mo-surface: #ffffff;
+  --mo-surface-soft: #e9eff9;
+  --mo-ink: #17243c;
+  --mo-muted: #596b87;
+  --mo-navy: #243e69;
+  --mo-sapphire: #315dc4;
+  --mo-cyan: #719ced;
+  --mo-border: #dce4f2;
+  --mo-nav-bg: rgba(245,247,251,.9);
+}
+.mo-tour[data-theme="dark"] {
+  --mo-canvas: #000000 !important;
+  --mo-surface: #141e31 !important;
+  --mo-surface-soft: #1c2941 !important;
+  --mo-ink: #f0f5ff !important;
+  --mo-muted: #adbed8 !important;
+  --mo-navy: #c0d3f7 !important;
+  --mo-sapphire: #8aafff !important;
+  --mo-cyan: #a5c5ff !important;
+  --mo-border: #293a56 !important;
+  --mo-nav-bg: rgba(12,18,32,.9) !important;
+}
+.mo-tour[data-theme] .mo-hero,
+.mo-tour[data-theme] #everything {
+  background: transparent;
+  border: 0;
+}
+.mo-tour[data-theme] .mo-tour-step,
+.mo-tour[data-theme] .mo-tour-nav { border: 0; }
+.mo-tour[data-theme] .mo-bone-speech { display: none; }
+.mo-tour[data-theme] .mo-tour-button {
+  background: linear-gradient(120deg, #294fa8, #456fce);
+  color: #ffffff;
+  box-shadow: 0 8px 28px #315dc426;
+}
+.mo-tour[data-theme] #hero-heading { color: var(--mo-ink) !important; }
+.mo-tour[data-theme] #hero-heading span { color: var(--mo-sapphire); }
+.mo-tour[data-theme] .mo-3d-pin {
+  background: var(--mo-surface);
+  color: var(--mo-ink);
+  border: 0;
+  box-shadow: 0 8px 30px #00000012;
+}
+.mo-tour[data-theme] .mo-3d-pin::before { background: var(--mo-sapphire); }
+@media (prefers-reduced-motion: no-preference) {
+  .mo-tour.mo-reveal-ready #hero-heading,
+  .mo-tour.mo-reveal-ready .mo-hero > div > p,
+  .mo-tour.mo-reveal-ready .mo-hero-badges,
+  .mo-tour.mo-reveal-ready .mo-hero-search-wrap,
+  .mo-tour.mo-reveal-ready .mo-hero-ctas {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mo-tour.mo-reveal-ready.mo-hero-entered #hero-heading {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.05s;
+  }
+  .mo-tour.mo-reveal-ready.mo-hero-entered .mo-hero > div > p {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.14s;
+  }
+  .mo-tour.mo-reveal-ready.mo-hero-entered .mo-hero-badges {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.22s;
+  }
+  .mo-tour.mo-reveal-ready.mo-hero-entered .mo-hero-search-wrap {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.29s;
+  }
+  .mo-tour.mo-reveal-ready.mo-hero-entered .mo-hero-ctas {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.36s;
+  }
+
+  .mo-tour.mo-reveal-ready .mo-tour-step > :not(.mo-bone-speech),
+  .mo-tour.mo-reveal-ready .mo-reveal-block {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(4px);
+    transition:
+      opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :not(.mo-bone-speech),
+  .mo-tour.mo-reveal-ready .mo-reveal-block.mo-in-view {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(1) { transition-delay: 0.03s; }
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(2),
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(3) { transition-delay: 0.11s; }
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(4) { transition-delay: 0.19s; }
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(5),
+  .mo-tour.mo-reveal-ready .mo-tour-step.mo-in-view > :nth-child(6) { transition-delay: 0.27s; }
+}
+
+.mo-tour {
+  --mo-canvas: #f4f8fc;
+  --mo-surface: #ffffff;
+  --mo-surface-soft: #eaf2fa;
+  --mo-ink: #162d43;
+  --mo-muted: #52677c;
+  --mo-navy: #1b3a5c;
+  --mo-sapphire: #126b9a;
+  --mo-cyan: #25add0;
+  --mo-border: #dce7f2;
+  --mo-amber: #d97706;
+  --mo-emerald: #059669;
+  --mo-nav-bg: rgba(244, 248, 252, 0.88);
+  --mo-stage-bg: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #ebf4fc 58%, #dceaf8 100%);
+  --mo-card-shadow: 0 18px 48px rgba(22, 45, 67, 0.08), 0 2px 10px rgba(18, 107, 154, 0.05);
+
+  background: var(--mo-canvas);
+  color: var(--mo-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  line-height: 1.55;
+  overflow-x: clip;
+  scroll-padding-top: 76px;
+}
+
+.mo-tour[data-theme="dark"] {
+  color-scheme: dark;
+  --mo-canvas: #000000;
+  --mo-surface: #122031;
+  --mo-surface-soft: #172a40;
+  --mo-ink: #f1f6fb;
+  --mo-muted: #9eb5ca;
+  --mo-navy: #7cc4ed;
+  --mo-sapphire: #38bdf8;
+  --mo-cyan: #4aade4;
+  --mo-border: #213750;
+  --mo-amber: #fbbf24;
+  --mo-emerald: #34d399;
+  --mo-nav-bg: rgba(11, 20, 32, 0.88);
+  --mo-stage-bg: #000000;
+  --mo-card-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+}
+
+.mo-tour :is(h1, h2, h3, h4, .mo-heading-font) {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+}
+
+/* ─── Sticky Clinical Header ──────────────────────────────────────────────── */
+.mo-tour-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 64px;
+  padding: 10px max(4vw, calc((100vw - 1380px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--mo-nav-bg);
+  border-bottom: 1px solid var(--mo-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.mo-tour-nav.is-scrolled {
+  box-shadow: 0 8px 30px rgba(22, 45, 67, 0.08);
+}
+
+.mo-tour-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--mo-navy);
+  min-height: 40px;
+}
+
+.mo-nav-logo-slot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--mo-surface);
+  border: 1px solid var(--mo-border);
+  overflow: hidden;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+
+.mo-nav-logo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+}
+
+.mo-tour-brand-text {
+  letter-spacing: -0.02em;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.mo-tour-nav nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.2vw, 30px);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.mo-tour-nav nav a {
+  color: var(--mo-muted);
+  padding: 8px 4px;
+  text-decoration: none;
+  position: relative;
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.mo-tour-nav nav a:hover {
+  color: var(--mo-sapphire);
+}
+
+.mo-tour-nav nav a[aria-current="location"] {
+  color: var(--mo-sapphire);
+}
+
+.mo-tour-nav nav a[aria-current="location"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--mo-sapphire);
+}
+
+.mo-tour-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mo-theme-switch {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--mo-border);
+  border-radius: 999px;
+  background: var(--mo-surface);
+  color: var(--mo-ink);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.mo-theme-switch:hover {
+  border-color: var(--mo-sapphire);
+  transform: translateY(-1px);
+}
+
+.mo-tour-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, #126b9a 0%, #1b3a5c 100%);
+  box-shadow: 0 4px 14px rgba(18, 107, 154, 0.28);
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mo-tour-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(18, 107, 154, 0.36);
+}
+
+.mo-tour[data-theme="dark"] .mo-tour-button {
+  background: linear-gradient(135deg, #25add0 0%, #126b9a 100%);
+  color: #06131f;
+}
+
+/* ─── Hero & macOS Genie Logo Funnel Transition ────────────────────────────── */
+.mo-hero {
+  position: relative;
+  z-index: 35;
+  min-height: calc(92svh - 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 4.5vw, 56px) clamp(16px, 4vw, 48px) clamp(44px, 5vw, 68px);
+  background: linear-gradient(135deg, #f4f7fb 0%, #ebf3fc 50%, #ffffff 100%);
+  border-bottom: 1px solid var(--mo-border);
+  text-align: center;
+  overflow: visible;
+}
+
+.mo-hero-stage-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 3vw, 42px);
+  margin: 0 auto 20px;
+  max-width: 100%;
+}
+
+.mo-hero-skull-slot {
+  position: relative;
+  z-index: 42;
+  width: clamp(92px, 14.5vw, 196px);
+  height: clamp(92px, 14.5vw, 196px);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.mo-hero-skull-glide {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.mo-tour[data-theme="dark"] .mo-hero {
+  background: #000000;
+}
+
+/* The hero copy uses utility colour classes, so pin readable contrast when
+   the local studio theme is toggled without relying on a document-level dark
+   class. */
+.mo-tour[data-theme="dark"] #hero-heading {
+  color: #f1f6fb !important;
+}
+
+.mo-tour[data-theme="dark"] .mo-hero > div > p {
+  color: #b9cadd !important;
+}
+
+.mo-hero-emblem-wrap {
+  position: relative;
+  width: clamp(146px, 23vw, 268px);
+  height: clamp(146px, 23vw, 268px);
+  margin: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mo-stage-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mo-stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--mo-border);
+  background: var(--mo-surface);
+  color: var(--mo-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.mo-stage-tab:hover {
+  border-color: var(--mo-sapphire);
+}
+
+.mo-stage-tab[aria-pressed="true"] {
+  border-color: var(--mo-sapphire);
+  background: rgba(18, 107, 154, 0.12);
+  color: #126b9a;
+}
+
+.mo-tour[data-theme="dark"] .mo-stage-tab[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+/* Raw logo with no square card/border — floats cleanly and warps into top-left nav */
+.mo-genie-logo {
+  position: relative;
+  z-index: 45;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.mo-genie-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 36px rgba(18, 107, 154, 0.18));
+}
+
+.mo-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  will-change: transform, opacity;
+}
+
+/* ─── Sticky 3D Bone Scrollytelling Tour ───────────────────────────────────── */
+.mo-tour-main {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.34fr);
+  gap: clamp(20px, 3.8vw, 56px);
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4.5vw, 64px);
+}
+
+.mo-tour-stage {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 64px;
+  align-self: start;
+  height: calc(100svh - 64px);
+  width: calc(100% + clamp(18px, 4.5vw, 64px));
+  margin: 0 calc(-1 * clamp(18px, 4.5vw, 64px)) 0 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mo-tour-stage-top,
+.mo-tour-stage figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px clamp(14px, 2vw, 22px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mo-muted);
+  border-bottom: 1px solid var(--mo-border);
+  background: var(--mo-nav-bg);
+  backdrop-filter: blur(8px);
+}
+
+.mo-tour-stage figcaption {
+  border-bottom: 0;
+  border-top: 1px solid var(--mo-border);
+}
+
+.mo-stage-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mo-cyan);
+  margin-right: 6px;
+  box-shadow: 0 0 0 4px rgba(37, 173, 208, 0.2);
+}
+
+.mo-tour-model {
+  position: relative;
+  min-height: 0;
+  overflow: visible;
+}
+
+.mo-tour-model > div {
+  position: absolute !important;
+  inset: 0;
+}
+
+.mo-scroll-bone-loader {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--mo-ink);
+  background: var(--mo-surface);
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--mo-border);
+  box-shadow: var(--mo-card-shadow);
+}
+
+/* 3D pin callout attached to active bone */
+.mo-3d-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font: 700 12px/1.4 "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  color: #ffffff;
+  background: rgba(22, 45, 67, 0.92);
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #38bdf8;
+  box-shadow: 0 6px 20px rgba(18, 107, 154, 0.35);
+  transform: translate(18px, -18px);
+  pointer-events: none;
+}
+
+.mo-3d-pin[hidden] {
+  display: none;
+}
+
+.mo-3d-pin::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.mo-tour-steps {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.mo-tour-step {
+  min-height: calc(92svh - 64px);
+  scroll-margin-top: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 36px 0;
+  border-bottom: 1px solid var(--mo-border);
+}
+
+.mo-tour-step:last-child {
+  border-bottom: 0;
+}
+
+.mo-tour-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--mo-surface-soft);
+  border: 1px solid var(--mo-border);
+  color: var(--mo-sapphire);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mo-tour-step h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--mo-ink);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.mo-tour-step h2 em {
+  font-style: normal;
+  color: var(--mo-sapphire);
+}
+
+/* Talking 3D Bone Speech Card */
+.mo-bone-speech {
+  position: relative;
+  background: var(--mo-surface);
+  border: 1px solid var(--mo-border);
+  border-left: 4px solid var(--mo-cyan);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 26px rgba(22, 45, 67, 0.06);
+  max-width: 54ch;
+}
+
+.mo-bone-speech-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mo-sapphire);
+  margin-bottom: 6px;
+}
+
+.mo-bone-speech p {
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--mo-ink);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.mo-tour-copy {
+  color: var(--mo-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 54ch;
+  text-wrap: pretty;
+  margin: 0;
+}
+
+.mo-tour-answers {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+
+.mo-tour-answers button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  text-align: left;
+  padding: 12px 16px;
+  border: 1.5px solid var(--mo-border);
+  border-radius: 14px;
+  background: var(--mo-surface);
+  color: var(--mo-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.mo-tour-answers button:hover {
+  border-color: var(--mo-sapphire);
+  transform: translateY(-1px);
+}
+
+.mo-tour-answers [data-result="correct"] {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: var(--mo-emerald);
+  color: var(--mo-ink);
+}
+
+.mo-tour-answers [data-result="retry"] {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: var(--mo-amber);
+  color: var(--mo-ink);
+}
+
+@media (max-width: 820px) {
+  .mo-tour-nav {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 8px;
+  }
+
+  .mo-tour-nav nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mo-tour-nav nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mo-tour-main {
+    display: block;
+    padding: 0 16px;
+  }
+
+  .mo-tour-stage {
+    top: 108px;
+    width: 100%;
+    height: clamp(220px, 36svh, 320px);
+    z-index: 10;
+    margin: 12px 0 16px;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .mo-tour-stage-top,
+  .mo-tour-stage figcaption {
+    padding: 8px 12px;
+    font-size: 0.72rem;
+  }
+
+  .mo-tour-step {
+    scroll-margin-top: calc(120px + clamp(200px, 34svh, 300px));
+    min-height: auto;
+    padding: 28px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-genie-logo,
+  .mo-tour-button,
+  .mo-theme-switch,
+  .mo-tour-answers button {
+    transition: none !important;
+  }
+}

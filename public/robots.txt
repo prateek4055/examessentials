@@ -176,5 +176,6 @@ Crawl-delay: 2
 Sitemap: https://examessentials.in/sitemap.xml
 Sitemap: https://examessentials.in/sitemap-pages.xml
 Sitemap: https://examessentials.in/sitemap-wiki.xml
+Sitemap: https://examessentials.in/sitemap-instruments.xml
 Sitemap: https://examessentials.in/sitemap-products.xml
 Sitemap: https://examessentials.in/sitemap-blog.xml
