@@ -17,7 +17,9 @@
     (function () {
       var hostname = window.location.hostname;
       var isProduction = hostname === 'examessentials.in' || hostname === 'www.examessentials.in';
-      if (!isProduction || document.querySelector('script[data-exam-adsense]')) return;
+      var isAdFree = false;
+      try { isAdFree = window.localStorage && window.localStorage.getItem('medanat.noads.v1') === '1'; } catch (e) {}
+      if (!isProduction || isAdFree || document.querySelector('script[data-exam-adsense]')) return;
 
       var s = document.createElement('script');
       s.async = true;

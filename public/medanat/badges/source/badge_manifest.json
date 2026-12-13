@@ -1,0 +1,491 @@
+{
+  "tiers": [
+    {
+      "name": "Bronze",
+      "metal": [
+        0.7,
+        0.32,
+        0.13,
+        1
+      ],
+      "edge": [
+        0.98,
+        0.65,
+        0.34,
+        1
+      ],
+      "face": [
+        0.13,
+        0.045,
+        0.035,
+        1
+      ],
+      "accent": [
+        1,
+        0.52,
+        0.2,
+        1
+      ]
+    },
+    {
+      "name": "Silver",
+      "metal": [
+        0.54,
+        0.65,
+        0.76,
+        1
+      ],
+      "edge": [
+        0.88,
+        0.95,
+        1,
+        1
+      ],
+      "face": [
+        0.035,
+        0.09,
+        0.15,
+        1
+      ],
+      "accent": [
+        0.4,
+        0.8,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Gold",
+      "metal": [
+        0.9,
+        0.55,
+        0.12,
+        1
+      ],
+      "edge": [
+        1,
+        0.86,
+        0.39,
+        1
+      ],
+      "face": [
+        0.16,
+        0.075,
+        0.025,
+        1
+      ],
+      "accent": [
+        1,
+        0.74,
+        0.22,
+        1
+      ]
+    },
+    {
+      "name": "Diamond",
+      "metal": [
+        0.25,
+        0.44,
+        0.79,
+        1
+      ],
+      "edge": [
+        0.66,
+        0.9,
+        1,
+        1
+      ],
+      "face": [
+        0.04,
+        0.045,
+        0.19,
+        1
+      ],
+      "accent": [
+        0.38,
+        0.85,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Legendary",
+      "metal": [
+        0.78,
+        0.16,
+        0.27,
+        1
+      ],
+      "edge": [
+        1,
+        0.64,
+        0.24,
+        1
+      ],
+      "face": [
+        0.15,
+        0.022,
+        0.1,
+        1
+      ],
+      "accent": [
+        1,
+        0.3,
+        0.12,
+        1
+      ]
+    }
+  ],
+  "badges": [
+    {
+      "id": 1,
+      "name": "First Pulse",
+      "icon": "pulse",
+      "tier": "Bronze",
+      "slug": "01_first_pulse"
+    },
+    {
+      "id": 2,
+      "name": "Cellborn",
+      "icon": "cell",
+      "tier": "Bronze",
+      "slug": "02_cellborn"
+    },
+    {
+      "id": 3,
+      "name": "Curiosity Ignited",
+      "icon": "spark",
+      "tier": "Bronze",
+      "slug": "03_curiosity_ignited"
+    },
+    {
+      "id": 4,
+      "name": "Beyond the Skin",
+      "icon": "layers",
+      "tier": "Bronze",
+      "slug": "04_beyond_the_skin"
+    },
+    {
+      "id": 5,
+      "name": "Bone Scout",
+      "icon": "bone",
+      "tier": "Bronze",
+      "slug": "05_bone_scout"
+    },
+    {
+      "id": 6,
+      "name": "Tissue Tracker",
+      "icon": "tissue",
+      "tier": "Bronze",
+      "slug": "06_tissue_tracker"
+    },
+    {
+      "id": 7,
+      "name": "Structure Seeker",
+      "icon": "search",
+      "tier": "Bronze",
+      "slug": "07_structure_seeker"
+    },
+    {
+      "id": 8,
+      "name": "Anatomy Explorer",
+      "icon": "compass",
+      "tier": "Bronze",
+      "slug": "08_anatomy_explorer"
+    },
+    {
+      "id": 9,
+      "name": "The Young Scholar",
+      "icon": "book",
+      "tier": "Bronze",
+      "slug": "09_the_young_scholar"
+    },
+    {
+      "id": 10,
+      "name": "Blueprint Initiate",
+      "icon": "blueprint",
+      "tier": "Bronze",
+      "slug": "10_blueprint_initiate"
+    },
+    {
+      "id": 11,
+      "name": "Skeletal Sentinel",
+      "icon": "bone+shield",
+      "tier": "Silver",
+      "slug": "11_skeletal_sentinel"
+    },
+    {
+      "id": 12,
+      "name": "Muscle Vanguard",
+      "icon": "muscle",
+      "tier": "Silver",
+      "slug": "12_muscle_vanguard"
+    },
+    {
+      "id": 13,
+      "name": "Keeper of Motion",
+      "icon": "motion",
+      "tier": "Silver",
+      "slug": "13_keeper_of_motion"
+    },
+    {
+      "id": 14,
+      "name": "Neural Navigator",
+      "icon": "neuron",
+      "tier": "Silver",
+      "slug": "14_neural_navigator"
+    },
+    {
+      "id": 15,
+      "name": "Anatomy Adept",
+      "icon": "dna",
+      "tier": "Silver",
+      "slug": "15_anatomy_adept"
+    },
+    {
+      "id": 16,
+      "name": "Pathway Pioneer",
+      "icon": "pathway",
+      "tier": "Silver",
+      "slug": "16_pathway_pioneer"
+    },
+    {
+      "id": 17,
+      "name": "The Focused Mind",
+      "icon": "focus",
+      "tier": "Silver",
+      "slug": "17_the_focused_mind"
+    },
+    {
+      "id": 18,
+      "name": "Layer Pathfinder",
+      "icon": "layers+compass",
+      "tier": "Silver",
+      "slug": "18_layer_pathfinder"
+    },
+    {
+      "id": 19,
+      "name": "Precision Rising",
+      "icon": "arrow",
+      "tier": "Silver",
+      "slug": "19_precision_rising"
+    },
+    {
+      "id": 20,
+      "name": "Guardian of Form",
+      "icon": "body+shield",
+      "tier": "Silver",
+      "slug": "20_guardian_of_form"
+    },
+    {
+      "id": 21,
+      "name": "The Unwavering",
+      "icon": "anchor",
+      "tier": "Gold",
+      "slug": "21_the_unwavering"
+    },
+    {
+      "id": 22,
+      "name": "Anatomical Vision",
+      "icon": "eye",
+      "tier": "Gold",
+      "slug": "22_anatomical_vision"
+    },
+    {
+      "id": 23,
+      "name": "Mind Over Matter",
+      "icon": "brain",
+      "tier": "Gold",
+      "slug": "23_mind_over_matter"
+    },
+    {
+      "id": 24,
+      "name": "The Detail Hunter",
+      "icon": "search+spark",
+      "tier": "Gold",
+      "slug": "24_the_detail_hunter"
+    },
+    {
+      "id": 25,
+      "name": "Keeper of Knowledge",
+      "icon": "book+shield",
+      "tier": "Gold",
+      "slug": "25_keeper_of_knowledge"
+    },
+    {
+      "id": 26,
+      "name": "Master of Motion",
+      "icon": "motion+star",
+      "tier": "Gold",
+      "slug": "26_master_of_motion"
+    },
+    {
+      "id": 27,
+      "name": "Anatomical Virtuoso",
+      "icon": "dna+star",
+      "tier": "Gold",
+      "slug": "27_anatomical_virtuoso"
+    },
+    {
+      "id": 28,
+      "name": "Precision Perfected",
+      "icon": "target",
+      "tier": "Gold",
+      "slug": "28_precision_perfected"
+    },
+    {
+      "id": 29,
+      "name": "Architect of Form",
+      "icon": "body+grid",
+      "tier": "Gold",
+      "slug": "29_architect_of_form"
+    },
+    {
+      "id": 30,
+      "name": "The Golden Intellect",
+      "icon": "brain+crown",
+      "tier": "Gold",
+      "slug": "30_the_golden_intellect"
+    },
+    {
+      "id": 31,
+      "name": "Neural Sovereign",
+      "icon": "neuron+crown",
+      "tier": "Diamond",
+      "slug": "31_neural_sovereign"
+    },
+    {
+      "id": 32,
+      "name": "The Relentless Scholar",
+      "icon": "book+flame",
+      "tier": "Diamond",
+      "slug": "32_the_relentless_scholar"
+    },
+    {
+      "id": 33,
+      "name": "Anatomy Prodigy",
+      "icon": "brain+star",
+      "tier": "Diamond",
+      "slug": "33_anatomy_prodigy"
+    },
+    {
+      "id": 34,
+      "name": "Beyond Boundaries",
+      "icon": "orbit",
+      "tier": "Diamond",
+      "slug": "34_beyond_boundaries"
+    },
+    {
+      "id": 35,
+      "name": "The Infinite Mind",
+      "icon": "infinity+brain",
+      "tier": "Diamond",
+      "slug": "35_the_infinite_mind"
+    },
+    {
+      "id": 36,
+      "name": "Grand Anatomist",
+      "icon": "body+laurel",
+      "tier": "Diamond",
+      "slug": "36_grand_anatomist"
+    },
+    {
+      "id": 37,
+      "name": "The Perfectionist",
+      "icon": "target+star",
+      "tier": "Diamond",
+      "slug": "37_the_perfectionist"
+    },
+    {
+      "id": 38,
+      "name": "Master of Layers",
+      "icon": "layers+crown",
+      "tier": "Diamond",
+      "slug": "38_master_of_layers"
+    },
+    {
+      "id": 39,
+      "name": "Anatomical Luminary",
+      "icon": "sun",
+      "tier": "Diamond",
+      "slug": "39_anatomical_luminary"
+    },
+    {
+      "id": 40,
+      "name": "The Ascended",
+      "icon": "wings",
+      "tier": "Diamond",
+      "slug": "40_the_ascended"
+    },
+    {
+      "id": 41,
+      "name": "The Limitless",
+      "icon": "infinity+star",
+      "tier": "Legendary",
+      "slug": "41_the_limitless"
+    },
+    {
+      "id": 42,
+      "name": "Anatomy Overlord",
+      "icon": "skull+crown",
+      "tier": "Legendary",
+      "slug": "42_anatomy_overlord"
+    },
+    {
+      "id": 43,
+      "name": "The Eternal Scholar",
+      "icon": "book+infinity",
+      "tier": "Legendary",
+      "slug": "43_the_eternal_scholar"
+    },
+    {
+      "id": 44,
+      "name": "Sovereign of Structure",
+      "icon": "dna+crown",
+      "tier": "Legendary",
+      "slug": "44_sovereign_of_structure"
+    },
+    {
+      "id": 45,
+      "name": "The Omniscient",
+      "icon": "eye+orbit",
+      "tier": "Legendary",
+      "slug": "45_the_omniscient"
+    },
+    {
+      "id": 46,
+      "name": "Anatomical Titan",
+      "icon": "body+lightning",
+      "tier": "Legendary",
+      "slug": "46_anatomical_titan"
+    },
+    {
+      "id": 47,
+      "name": "The Supreme Intellect",
+      "icon": "brain+laurel",
+      "tier": "Legendary",
+      "slug": "47_the_supreme_intellect"
+    },
+    {
+      "id": 48,
+      "name": "Beyond Mastery",
+      "icon": "portal",
+      "tier": "Legendary",
+      "slug": "48_beyond_mastery"
+    },
+    {
+      "id": 49,
+      "name": "The Anatomy Legend",
+      "icon": "star+laurel",
+      "tier": "Legendary",
+      "slug": "49_the_anatomy_legend"
+    },
+    {
+      "id": 50,
+      "name": "The Living Blueprint",
+      "icon": "body+dna",
+      "tier": "Legendary",
+      "slug": "50_the_living_blueprint"
+    }
+  ]
+}

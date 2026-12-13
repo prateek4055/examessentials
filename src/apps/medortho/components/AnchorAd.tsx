@@ -45,7 +45,21 @@ const AnchorAd: React.FC = () => {
     return () => clearTimeout(timer);
   }, [visible, dismissed, location.pathname]);
 
-  if (dismissed || !visible) return null;
+  const [adFree, setAdFree] = useState(
+    () => typeof window !== "undefined" && window.localStorage?.getItem("medanat.noads.v1") === "1"
+  );
+
+  useEffect(() => {
+    const sync = () => setAdFree(window.localStorage?.getItem("medanat.noads.v1") === "1");
+    window.addEventListener("medanat:noads-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("medanat:noads-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  if (adFree || dismissed || !visible) return null;
 
   return (
     <div

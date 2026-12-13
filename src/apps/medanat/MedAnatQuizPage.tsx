@@ -7,6 +7,7 @@ import CarouselQuizViewer, { getAngleLabel } from "./CarouselQuizViewer";
 import {
   addXP,
   ANATOMY_UNITS,
+  awardRunRewards,
   DifficultyTier,
   getAllowedUnitTargets,
   getAnatomyUnit,
@@ -21,6 +22,10 @@ import {
   saveTierProgress,
 } from "./medanatCurriculum";
 import { doesMeshMatchTarget, findTargetForMesh } from "./medanatMeshMap";
+import { MEDANAT_BADGES, type MedAnatBadge, playTrophyFanfare } from "./medanatBadges";
+import { checkUnitAccess, syncProgressToCloud, useMedAnatAuth } from "./medanatAuth";
+import { MedAnatAuthModal, MedAnatPaywallModal, BadgeMedallion } from "./MedAnatModals";
+import { MedAnatTrophyModal } from "./MedAnatTrophyModal";
 import "./medanat.css";
 
 const KB_NUM_ROW = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
@@ -66,19 +71,36 @@ const triggerHaptic = (type: "key" | "correct" | "wrong" | "win") => {
   }
 };
 
+let sharedAudioCtx: AudioContext | null = null;
+function getAudioCtx(): AudioContext | null {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
 const playTone = (type: "key" | "correct" | "wrong" | "win", muted: boolean, pitchStep = 0) => {
   triggerHaptic(type);
   if (muted) return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getAudioCtx();
+    if (!ctx) return;
     const now = ctx.currentTime;
-    const playNote = (freq: number, start: number, dur: number, vol: number, wave: OscillatorType = "sine") => {
+    const playNote = (freq: number, start: number, dur: number, vol: number, wave: OscillatorType = "sine", endFreq?: number) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = wave;
       osc.frequency.setValueAtTime(freq, start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
       gain.gain.setValueAtTime(vol, start);
       gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
       osc.connect(gain);
@@ -86,38 +108,40 @@ const playTone = (type: "key" | "correct" | "wrong" | "win", muted: boolean, pit
       osc.start(start);
       osc.stop(start + dur);
     };
-    const playDustWhoosh = (start: number) => {
-      const bufSize = Math.floor(ctx.sampleRate * 0.14);
+    const playNoiseSnap = (start: number, dur: number, freq: number, vol: number) => {
+      const bufSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
       const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
       const src = ctx.createBufferSource();
       src.buffer = buf;
       const filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1100, start);
+      filter.frequency.setValueAtTime(freq, start);
+      filter.Q.setValueAtTime(1.4, start);
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.045, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+      gain.gain.setValueAtTime(vol, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
       src.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       src.start(start);
     };
     if (type === "key") {
-      // Soft wooden mechanical key tap
-      playNote(320 + Math.min(pitchStep, 12) * 14, now, 0.032, 0.04, "sine");
-      playNote(780, now, 0.014, 0.018, "triangle");
+      // Crisp mechanical thock + tactile click + subtle rising harmonic per letter
+      playNote(210 + Math.min(pitchStep, 14) * 8, now, 0.048, 0.22, "sine", 95);
+      playNoiseSnap(now, 0.018, 2400, 0.14);
+      playNote(440 + Math.min(pitchStep, 16) * 18, now, 0.052, 0.075, "triangle");
     } else if (type === "wrong") {
-      playNote(155, now, 0.11, 0.06, "sine");
-      playNote(115, now + 0.04, 0.1, 0.045, "sine");
+      playNote(175, now, 0.13, 0.16, "triangle", 110);
+      playNote(125, now + 0.045, 0.12, 0.12, "sine");
     } else if (type === "correct") {
-      // Warm 2-note marimba chime + subtle sand/dust brush
-      playNote(523.25, now, 0.16, 0.055, "sine");
-      playNote(783.99, now + 0.065, 0.22, 0.06, "sine");
-      playDustWhoosh(now + 0.02);
+      // Resonant marimba chime + 3D sand dispersion brush
+      playNote(523.25, now, 0.19, 0.16, "sine");
+      playNote(783.99, now + 0.06, 0.26, 0.17, "sine");
+      playNoiseSnap(now + 0.02, 0.18, 1250, 0.11);
     } else if (type === "win") {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, now + i * 0.085, 0.24, 0.065, "sine"));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, now + i * 0.08, 0.28, 0.16, "sine"));
     }
   } catch {
     // ignore audio context errors
@@ -165,11 +189,37 @@ export default function MedAnatQuizPage() {
   const [shake, setShake] = useState(false);
   const [muted, setMuted] = useState(false);
   const { theme, toggleTheme } = useMedAnatTheme();
+  const { initialized, isSignedIn, isPro } = useMedAnatAuth();
+  const access = checkUnitAccess(unit.id, tier, urlMode, isSignedIn, isPro);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [earnedXp, setEarnedXp] = useState(0);
   const [totalXp, setTotalXp] = useState(() => loadXP());
+  const [unlockedBadges, setUnlockedBadges] = useState<string[]>([]);
+  const [rankedUpTo, setRankedUpTo] = useState<string | null>(null);
+  const [activeTrophy, setActiveTrophy] = useState<MedAnatBadge | null>(null);
   const [wrongPick, setWrongPick] = useState<string | null>(null);
   const [findFeedback, setFindFeedback] = useState("");
   const [hintRevealed, setHintRevealed] = useState(false);
+  const [showRewardBurst, setShowRewardBurst] = useState(false);
+  const [rewardSettled, setRewardSettled] = useState(false);
+  const [rewardStage, setRewardStage] = useState<"xp" | "stars">("xp");
+
+  useEffect(() => {
+    if (import.meta.env.DEV && searchParams.get("previewReward") === "1") {
+      const previewTimer = window.setTimeout(() => { setEarnedXp(77); setShowRewardBurst(true); }, 100);
+      return () => window.clearTimeout(previewTimer);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    setRewardSettled(false);
+    if (!showRewardBurst) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setRewardSettled(true), reduced ? 0 : Math.max(2300, 1850 + String(earnedXp).length * 140));
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.clearTimeout(timer); document.body.style.overflow = previousOverflow; };
+  }, [showRewardBurst, earnedXp, rewardStage]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const question = queue[index] ?? baseQuestions[0];
@@ -196,16 +246,18 @@ export default function MedAnatQuizPage() {
     setStatus("playing");
     setRequeueBanner("");
     setEarnedXp(0);
+    setShowRewardBurst(false);
+    setRewardStage("xp");
     setWrongPick(null);
     setFindFeedback("");
     setHintRevealed(false);
   }, [baseQuestions, unit.id, unit.storyHook, urlMode, tier]);
 
   useEffect(() => {
-    if (phase !== "play") return;
+    if (phase !== "play" || status !== "playing" || totalCharsTyped === 0) return;
     const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(t);
-  }, [phase]);
+  }, [phase, status, totalCharsTyped]);
 
   useEffect(() => {
     if (phase === "play" && urlMode !== "find") inputRef.current?.focus();
@@ -228,17 +280,50 @@ export default function MedAnatQuizPage() {
   const accuracy = Math.max(0, Math.min(100, Math.round((totalCharsTyped / totalAttempts) * 100)));
 
   const finishRun = useCallback(() => {
+    if (!access.allowed) return;
     playTone("win", muted);
-    const bonus = reviewedNames.length === 0 ? 120 : 40;
-    const runXp = earnedXp + bonus;
-    setEarnedXp(runXp);
-    setTotalXp(addXP(runXp));
     const acc = Math.max(0, Math.round(((baseQuestions.length - reviewedNames.length) / baseQuestions.length) * 100));
-    if (urlMode === "find") saveTierProgress(unit.id, tier, { findDone: true, bestAccuracy: acc });
-    else if (urlMode === "test") saveTierProgress(unit.id, tier, { testDone: true, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds });
-    else saveTierProgress(unit.id, tier, { typeDone: true, testDone: round === 3, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds });
+    const reward = awardRunRewards({
+      unit,
+      tier,
+      mode: urlMode,
+      rawRunXp: earnedXp,
+      accuracy: acc,
+      wpm,
+      zeroMisses: reviewedNames.length === 0,
+      completion:
+        urlMode === "find"
+          ? { findDone: true }
+          : urlMode === "test"
+            ? { testDone: true }
+            : { typeDone: true, testDone: round === 3 },
+    });
+    setEarnedXp(reward.xpEarned);
+    setTotalXp(reward.newTotalXp);
+    setUnlockedBadges(reward.newlyUnlockedBadges);
+    if (reward.newlyUnlockedBadges.length > 0) {
+      if (!muted) playTrophyFanfare();
+      const featured = MEDANAT_BADGES.find((b) => b.id === reward.newlyUnlockedBadges[0]) || null;
+      if (featured) setActiveTrophy(featured);
+    }
+    setRankedUpTo(
+      reward.rankAfter.level > reward.rankBefore.level
+        ? `Level ${reward.rankAfter.level} · ${reward.rankAfter.title}`
+        : null
+    );
+    setShowRewardBurst(true);
+    if (urlMode === "find") {
+      saveTierProgress(unit.id, tier, { findDone: true, bestAccuracy: acc });
+      if (isSignedIn) syncProgressToCloud(unit.id, tier, { findDone: true, bestAccuracy: acc }, reward.xpEarned);
+    } else if (urlMode === "test") {
+      saveTierProgress(unit.id, tier, { testDone: true, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds });
+      if (isSignedIn) syncProgressToCloud(unit.id, tier, { testDone: true, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds }, reward.xpEarned);
+    } else {
+      saveTierProgress(unit.id, tier, { typeDone: true, testDone: round === 3, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds });
+      if (isSignedIn) syncProgressToCloud(unit.id, tier, { learnDone: true, testDone: round === 3, bestWpm: wpm, bestAccuracy: acc, bestTimeSec: seconds }, reward.xpEarned);
+    }
     setPhase("summary");
-  }, [baseQuestions.length, earnedXp, muted, reviewedNames.length, round, seconds, tier, unit.id, urlMode, wpm]);
+  }, [baseQuestions.length, earnedXp, isSignedIn, muted, reviewedNames.length, round, seconds, tier, unit, urlMode, wpm]);
 
   const advanceQuestion = useCallback(
     (currentQueueLen: number) => {
@@ -248,11 +333,6 @@ export default function MedAnatQuizPage() {
         if (urlMode === "type" && round < 3) {
           playTone("win", muted);
           setPhase("interstitial");
-        } else if (urlMode === "type" && unit.vivaQuestions && unit.vivaQuestions.length > 0) {
-          playTone("win", muted);
-          setVivaIndex(0);
-          setVivaPicked(null);
-          setPhase("viva");
         } else {
           finishRun();
         }
@@ -283,7 +363,7 @@ export default function MedAnatQuizPage() {
 
   const validateTyping = useCallback(
     (value: string) => {
-      if (status !== "playing" || urlMode === "find") return;
+      if (!access.allowed || status !== "playing" || urlMode === "find") return;
       const norm = compact(value);
       const accepted = [question.answer, ...question.aliases].map(compact);
       if (accepted.includes(norm)) {
@@ -480,6 +560,40 @@ export default function MedAnatQuizPage() {
     </header>
   );
 
+  // Hard security gate: never mount interactive 3D quiz, clues, or keyboard behind paywall/auth modal
+  if (!access.allowed) {
+    return (
+      <main className={`sa-page ${theme === "dark" ? "dark" : ""}`}>
+        <SEOHead title={`${unit.title} — MedAnat`} description={`Locked ${unit.title} 3D anatomy module.`} canonical={`/medanat/play/${unit.id}/${urlMode}`} noIndex />
+        {topbar}
+        {initialized ? (
+          <>
+            <MedAnatAuthModal
+              open={authModalOpen || access.reason === "signin"}
+              onClose={() => {
+                setAuthModalOpen(false);
+                window.location.assign("/medanat/app");
+              }}
+              title={access.reason === "signin" ? access.title : undefined}
+              subtitle={access.reason === "signin" ? access.subtitle : undefined}
+            />
+            <MedAnatPaywallModal
+              open={access.reason === "pro" && !authModalOpen}
+              onClose={() => window.location.assign("/medanat/app")}
+              onRequireAuth={() => setAuthModalOpen(true)}
+              title={access.reason === "pro" ? access.title : undefined}
+              subtitle={access.reason === "pro" ? access.subtitle : undefined}
+            />
+          </>
+        ) : (
+          <div style={{ display: "grid", placeItems: "center", minHeight: "60vh", color: "var(--sa-muted)", fontSize: 13 }}>
+            Verifying access...
+          </div>
+        )}
+      </main>
+    );
+  }
+
   // Unified SpeedAnatomy studio view for click-to-find mode across all textured & layered models
   if (urlMode === "find" && phase === "play") {
     return (
@@ -522,7 +636,38 @@ export default function MedAnatQuizPage() {
             ) : null}
           </div>
         </section>
-      </main>
+        {(() => {
+        const access = checkUnitAccess(unit.id, tier, urlMode, isSignedIn, isPro);
+        return (
+          <>
+            <MedAnatAuthModal
+              open={authModalOpen || (!access.allowed && access.reason === "signin")}
+              onClose={() => {
+                setAuthModalOpen(false);
+                if (!access.allowed && access.reason === "signin") {
+                  window.location.assign("/medanat/app");
+                }
+              }}
+              title={!access.allowed && access.reason === "signin" ? access.title : undefined}
+              subtitle={!access.allowed && access.reason === "signin" ? access.subtitle : undefined}
+            />
+            <MedAnatPaywallModal
+              open={!access.allowed && access.reason === "pro" && !authModalOpen}
+              onClose={() => window.location.assign("/medanat/app")}
+              onRequireAuth={() => setAuthModalOpen(true)}
+              title={!access.allowed && access.reason === "pro" ? access.title : undefined}
+              subtitle={!access.allowed && access.reason === "pro" ? access.subtitle : undefined}
+            />
+            <MedAnatTrophyModal
+              badge={activeTrophy}
+              unlocked={true}
+              unlockedCount={MEDANAT_BADGES.filter((b) => unlockedBadges.includes(b.id)).length || 1}
+              onClose={() => setActiveTrophy(null)}
+            />
+          </>
+        );
+      })()}
+    </main>
     );
   }
 
@@ -948,19 +1093,52 @@ export default function MedAnatQuizPage() {
         <section className="sa-summary-shell">
           <div className="sa-summary-hero">
             <span style={{ fontSize: 12, color: "#71717a", fontWeight: 600 }}>
-              {unit.title} · Level {unit.level} · Lv.{getRankFromXP(totalXp).level} {getRankFromXP(totalXp).title}
+              {unit.system} Category · {unit.title} Chapter · {tier.toUpperCase()} Level · Lv.{getRankFromXP(totalXp).level} {getRankFromXP(totalXp).title}
             </span>
             <h1>You can now name all {baseQuestions.length} {unit.title.toLowerCase()} structures from front, side, and memory.</h1>
             <div className="sa-summary-metrics">
               <div className="sa-summary-metric"><strong>{accuracy}%</strong><span>accuracy</span></div>
               <div className="sa-summary-metric"><strong>{wpm}</strong><span>wpm</span></div>
-              <div className="sa-summary-metric"><strong>+{earnedXp}</strong><span>XP earned</span></div>
-              <div style={{ display: "inline-flex", gap: 4 }}>
-                {[1, 2, 3].map((s) => (
-                  <Star key={s} className="w-5 h-5" fill={s <= (accuracy >= 95 ? 3 : accuracy >= 70 ? 2 : 1) ? "#fbbf24" : "transparent"} stroke="#fbbf24" />
+              <div className="sa-summary-metric ma-xp-pop"><strong>+{earnedXp}</strong><span>XP earned</span></div>
+              <div className="ma-star-burst">
+                {[1, 2, 3].map((s, idx) => (
+                  <span key={s} className="ma-star-pop" style={{ animationDelay: `${idx * 120}ms` }}>
+                    <Star className="w-6 h-6" fill={s <= (accuracy >= 95 ? 3 : accuracy >= 70 ? 2 : 1) ? "#fbbf24" : "transparent"} stroke="#fbbf24" />
+                  </span>
                 ))}
               </div>
             </div>
+
+            {rankedUpTo && (
+              <div className="ma-celebrate-banner ma-rankup-banner">
+                ✨ <strong>Rank Up!</strong> You reached <strong>{rankedUpTo}</strong>
+              </div>
+            )}
+
+            {unlockedBadges.length > 0 && (
+              <div className="ma-badge-unlock-grid">
+                {unlockedBadges.map((bid) => {
+                  const b = MEDANAT_BADGES.find((item) => item.id === bid);
+                  if (!b) return null;
+                  return (
+                    <button
+                      type="button"
+                      key={b.id}
+                      onClick={() => setActiveTrophy(b)}
+                      className="ma-badge-unlock-card"
+                      style={{ textAlign: "left", cursor: "pointer" }}
+                    >
+                      <BadgeMedallion badge={b} unlocked={true} size={50} />
+                      <div>
+                        <span className="ma-unlock-kicker">NEW BADGE UNLOCKED · WITNESS IN 3D</span>
+                        <strong>{b.label}</strong>
+                        <small>{b.desc}</small>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>
@@ -1045,6 +1223,54 @@ export default function MedAnatQuizPage() {
           })()}
         </section>
       )}
+      {showRewardBurst && (
+        <div className="ma-reward-overlay" role="dialog" aria-modal="true" aria-label="Lesson complete">
+          <div className="ma-reward-minimal">
+            {rewardStage === "xp" ? <div className="ma-reward-number-scene">
+            <div className="ma-reward-digits" aria-label={`${earnedXp} XP earned`}>
+              {Array.from(`+${earnedXp}`).map((character, index) => (
+                <span className={`ma-reward-glyph ma-reward-glyph-${index % 3}`} key={index} style={{ animationDelay: `${index * 140}ms` }} aria-hidden="true">{character}</span>
+              ))}
+            </div>
+            <div className="ma-reward-letters" aria-hidden="true"><span>X</span><span>P</span></div>
+            </div> : <div className="ma-reward-earned-stars" aria-label={`${accuracy >= 95 ? 3 : accuracy >= 70 ? 2 : 1} of 3 stars earned`}>
+              {[1, 2, 3].map((star) => <span key={star} className={`ma-reward-star ${star <= (accuracy >= 95 ? 3 : accuracy >= 70 ? 2 : 1) ? "earned" : "empty"}`} style={{ animationDelay: `${(star - 1) * 180}ms` }} aria-hidden="true"><Star /></span>)}
+            </div>}
+            {rewardSettled && <button autoFocus type="button" className="ma-reward-continue ma-reward-delayed" onClick={() => { if (rewardStage === "xp") { setRewardSettled(false); setRewardStage("stars"); } else { setShowRewardBurst(false); setRewardStage("xp"); } }}>Continue</button>}
+          </div>
+        </div>
+      )}
+      {(() => {
+        const access = checkUnitAccess(unit.id, tier, urlMode, isSignedIn, isPro);
+        return (
+          <>
+            <MedAnatAuthModal
+              open={authModalOpen || (!access.allowed && access.reason === "signin")}
+              onClose={() => {
+                setAuthModalOpen(false);
+                if (!access.allowed && access.reason === "signin") {
+                  window.location.assign("/medanat/app");
+                }
+              }}
+              title={!access.allowed && access.reason === "signin" ? access.title : undefined}
+              subtitle={!access.allowed && access.reason === "signin" ? access.subtitle : undefined}
+            />
+            <MedAnatPaywallModal
+              open={!access.allowed && access.reason === "pro" && !authModalOpen}
+              onClose={() => window.location.assign("/medanat/app")}
+              onRequireAuth={() => setAuthModalOpen(true)}
+              title={!access.allowed && access.reason === "pro" ? access.title : undefined}
+              subtitle={!access.allowed && access.reason === "pro" ? access.subtitle : undefined}
+            />
+            <MedAnatTrophyModal
+              badge={showRewardBurst ? null : activeTrophy}
+              unlocked={true}
+              unlockedCount={MEDANAT_BADGES.filter((b) => unlockedBadges.includes(b.id)).length || 1}
+              onClose={() => setActiveTrophy(null)}
+            />
+          </>
+        );
+      })()}
     </main>
   );
 }

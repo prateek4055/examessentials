@@ -640,27 +640,82 @@ function ViewerLoader({ theme = "light" }: { theme?: "light" | "dark" }) {
   );
 }
 
-function DustBurst({ active }: { active: boolean }) {
+function CameraLockedPreview({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const { camera } = useThree();
+  useFrame(() => {
+    if (!ref.current) return;
+    ref.current.position.copy(camera.position);
+    ref.current.quaternion.copy(camera.quaternion);
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+function DustBurst({ active, sourceWrapper, target, unitId }: { active: boolean; sourceWrapper?: THREE.Group; target?: string; unitId?: string }) {
   const pointsRef = useRef<THREE.Points>(null);
   const ageRef = useRef(0);
+  const COUNT = 1600;
 
   const { positions, velocities } = useMemo(() => {
-    const count = 48;
-    const pos = new Float32Array(count * 3);
-    const vel = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      const r = 0.25 + Math.random() * 0.45;
-      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.cos(phi);
-      pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-      vel[i * 3] = pos[i * 3] * (1.2 + Math.random() * 1.4);
-      vel[i * 3 + 1] = pos[i * 3 + 1] * 1.1 + 0.8 + Math.random() * 0.9;
-      vel[i * 3 + 2] = pos[i * 3 + 2] * (1.2 + Math.random() * 1.4);
+    const pos = new Float32Array(COUNT * 3);
+    const vel = new Float32Array(COUNT * 3);
+    if (!active || !sourceWrapper || !target) return { positions: pos, velocities: vel };
+
+    sourceWrapper.updateMatrixWorld(true);
+    const invWrapper = new THREE.Matrix4().copy(sourceWrapper.matrixWorld).invert();
+    const collected: THREE.Vector3[] = [];
+    const tmp = new THREE.Vector3();
+
+    sourceWrapper.traverse((child) => {
+      if (!(child instanceof THREE.Mesh) || !child.visible) return;
+      if (!matchesTarget(child.name, target, unitId)) return;
+      const geom = child.geometry as THREE.BufferGeometry | undefined;
+      const attr = geom?.getAttribute("position");
+      if (!attr || attr.count === 0) return;
+      const step = Math.max(1, Math.floor(attr.count / 450));
+      for (let i = 0; i < attr.count; i += step) {
+        tmp.fromBufferAttribute(attr, i).applyMatrix4(child.matrixWorld).applyMatrix4(invWrapper);
+        collected.push(tmp.clone());
+      }
+    });
+
+    const center = new THREE.Vector3();
+    if (collected.length > 0) {
+      for (const v of collected) center.add(v);
+      center.divideScalar(collected.length);
+    }
+
+    for (let i = 0; i < COUNT; i++) {
+      if (collected.length > 0) {
+        const p = collected[i % collected.length];
+        const jx = (Math.random() - 0.5) * 0.03;
+        const jy = (Math.random() - 0.5) * 0.03;
+        const jz = (Math.random() - 0.5) * 0.03;
+        pos[i * 3] = p.x + jx;
+        pos[i * 3 + 1] = p.y + jy;
+        pos[i * 3 + 2] = p.z + jz;
+
+        const dx = p.x - center.x + (Math.random() - 0.5) * 0.25;
+        const dy = p.y - center.y + 0.35 + Math.random() * 0.65;
+        const dz = p.z - center.z + (Math.random() - 0.5) * 0.25;
+        const speed = 1.1 + Math.random() * 1.9;
+        vel[i * 3] = dx * speed + (Math.random() - 0.5) * 0.45;
+        vel[i * 3 + 1] = dy * speed * 0.75;
+        vel[i * 3 + 2] = dz * speed + (Math.random() - 0.5) * 0.45;
+      } else {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const r = 0.2 + Math.random() * 0.35;
+        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = r * Math.cos(phi);
+        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        vel[i * 3] = pos[i * 3] * (1.2 + Math.random() * 1.4);
+        vel[i * 3 + 1] = pos[i * 3 + 1] * 1.1 + 0.8 + Math.random() * 0.9;
+        vel[i * 3 + 2] = pos[i * 3 + 2] * (1.2 + Math.random() * 1.4);
+      }
     }
     return { positions: pos, velocities: vel };
-  }, []);
+  }, [active, sourceWrapper, target, unitId]);
 
   useEffect(() => {
     if (!active || !pointsRef.current) return;
@@ -678,19 +733,20 @@ function DustBurst({ active }: { active: boolean }) {
       attr.array[i * 3] += velocities[i * 3] * delta;
       attr.array[i * 3 + 1] += velocities[i * 3 + 1] * delta;
       attr.array[i * 3 + 2] += velocities[i * 3 + 2] * delta;
+      velocities[i * 3 + 1] -= 0.25 * delta; // gentle sand drift
     }
     attr.needsUpdate = true;
     const mat = pointsRef.current.material as THREE.PointsMaterial;
-    mat.opacity = Math.max(0, 0.9 - ageRef.current * 1.8);
+    mat.opacity = Math.max(0, 0.95 - ageRef.current * 1.35);
   });
 
   if (!active) return null;
   return (
     <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={positions.length / 3} array={positions} itemSize={3} />
+        <bufferAttribute attach="attributes-position" count={COUNT} array={positions} itemSize={3} />
       </bufferGeometry>
-      <pointsMaterial size={0.055} color="#fde68a" transparent opacity={0.9} depthWrite={false} />
+      <pointsMaterial size={0.028} color="#fde68a" transparent opacity={0.95} depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }
@@ -1245,6 +1301,7 @@ function SkullInstance({
       <group ref={focusPivotRef}>
         {ghostWrapper && <primitive object={ghostWrapper} />}
         <primitive object={wrapper} onPointerDown={handlePointerDown} />
+        <DustBurst active={Boolean(dissolving && !dimmed)} sourceWrapper={wrapper} target={target} unitId={unitId} />
       </group>
     </group>
   );
@@ -1343,21 +1400,23 @@ function CarouselScene(props: CarouselViewerProps & { userInteractingRef: React.
   return (
     <group position={[0, activeY, 0]}>
       {props.prevTarget && !isNarrow && (
-        <SkullInstance
-          scene={scene}
-          ghostScene={ghostScene}
-          modelUrl={props.modelUrl}
-          unitId={props.unitId}
-          allowedTargets={props.allowedTargets}
-          target={props.prevTarget}
-          xrayMode="highlight"
-          theme={theme}
-          layout="carousel"
-          round={props.round ?? 1}
-          position={[-sideOffset, 0.02, -0.85]}
-          scale={sideScale}
-          dimmed
-        />
+        <CameraLockedPreview>
+          <SkullInstance
+            scene={scene}
+            ghostScene={ghostScene}
+            modelUrl={props.modelUrl}
+            unitId={props.unitId}
+            allowedTargets={props.allowedTargets}
+            target={props.prevTarget}
+            xrayMode="highlight"
+            theme={theme}
+            layout="carousel"
+            round={props.round ?? 1}
+            position={[-1.45, -0.52, -4.35]}
+            scale={0.34}
+            dimmed
+          />
+        </CameraLockedPreview>
       )}
       <SkullInstance
         scene={scene}
@@ -1378,23 +1437,24 @@ function CarouselScene(props: CarouselViewerProps & { userInteractingRef: React.
         onPickMesh={props.onPickMesh}
       />
       {theme === "light" && <GroundShadow position={[0, -0.98, 0]} scale={1.9} />}
-      <DustBurst active={Boolean(props.dissolving)} />
       {props.nextTarget && !isNarrow && (
-        <SkullInstance
-          scene={scene}
-          ghostScene={ghostScene}
-          modelUrl={props.modelUrl}
-          unitId={props.unitId}
-          allowedTargets={props.allowedTargets}
-          target={props.nextTarget}
-          xrayMode="highlight"
-          theme={theme}
-          layout="carousel"
-          round={props.round ?? 1}
-          position={[sideOffset, 0.02, -0.85]}
-          scale={sideScale}
-          dimmed
-        />
+        <CameraLockedPreview>
+          <SkullInstance
+            scene={scene}
+            ghostScene={ghostScene}
+            modelUrl={props.modelUrl}
+            unitId={props.unitId}
+            allowedTargets={props.allowedTargets}
+            target={props.nextTarget}
+            xrayMode="highlight"
+            theme={theme}
+            layout="carousel"
+            round={props.round ?? 1}
+            position={[1.45, -0.52, -4.35]}
+            scale={0.34}
+            dimmed
+          />
+        </CameraLockedPreview>
       )}
     </group>
   );

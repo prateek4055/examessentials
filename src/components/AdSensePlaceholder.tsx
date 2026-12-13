@@ -38,7 +38,22 @@ const AdSensePlaceholder: React.FC<AdSensePlaceholderProps> = ({
   const insRef = useRef<HTMLModElement | null>(null);
   const location = useLocation();
 
+  const [adFree, setAdFree] = React.useState(
+    () => typeof window !== "undefined" && window.localStorage?.getItem("medanat.noads.v1") === "1"
+  );
+
   useEffect(() => {
+    const sync = () => setAdFree(window.localStorage?.getItem("medanat.noads.v1") === "1");
+    window.addEventListener("medanat:noads-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("medanat:noads-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (adFree) return;
     const timer = setTimeout(() => {
       try {
         if (!insRef.current) return;
@@ -59,6 +74,8 @@ const AdSensePlaceholder: React.FC<AdSensePlaceholderProps> = ({
     multiplex: "w-full min-h-[280px] my-8",
     "in-article": "w-full min-h-[250px] my-8",
   };
+
+  if (adFree) return null;
 
   const slot = adSlot || SLOT_MAP[layout] || SLOT_MAP.banner;
   const format = FORMAT_MAP[layout] || "auto";

@@ -1,4 +1,6 @@
 export type QuizMode = "type" | "find" | "test";
+import { evaluateUnlockedBadges } from "./medanatBadges";
+
 export type DifficultyTier = "easy" | "medium" | "hard";
 
 export type QuizQuestion = {
@@ -3757,6 +3759,7 @@ export type MedAnatProgressMap = Record<string, UnitProgress>;
 
 const PROGRESS_KEY = "medanat.progress.v1";
 const XP_KEY = "medanat.xp.v1";
+const BADGES_KEY = "medanat.badges.v1";
 
 export const loadXP = (): number => {
   try {
@@ -3766,22 +3769,135 @@ export const loadXP = (): number => {
   }
 };
 
-export const addXP = (amount: number): number => {
-  const next = loadXP() + Math.max(0, amount);
+export const setLocalXP = (xp: number): number => {
+  const safe = Math.max(0, Math.round(xp));
   try {
-    window.localStorage.setItem(XP_KEY, String(next));
+    window.localStorage.setItem(XP_KEY, String(safe));
   } catch {
     // Ignore storage issues
   }
-  return next;
+  return safe;
 };
 
+export const addXP = (amount: number): number => setLocalXP(loadXP() + Math.max(0, amount));
+
+export const loadBadges = (): string[] => {
+  try {
+    const raw = window.localStorage.getItem(BADGES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const saveBadges = (badges: string[]): string[] => {
+  const unique = Array.from(new Set(badges));
+  try {
+    window.localStorage.setItem(BADGES_KEY, JSON.stringify(unique));
+  } catch {
+    // Ignore storage issues
+  }
+  return unique;
+};
+
+const RANK_THRESHOLDS = [
+  { level: 1, min: 0, title: "Bone Apprentice" },
+  { level: 2, min: 250, title: "Lab Explorer" },
+  { level: 3, min: 650, title: "Osteology Scholar" },
+  { level: 4, min: 1200, title: "Myology Resident" },
+  { level: 5, min: 2000, title: "Neuro Navigator" },
+  { level: 6, min: 3200, title: "Vascular Fellow" },
+  { level: 7, min: 5000, title: "Anatomy Ace" },
+  { level: 8, min: 8000, title: "Chief Anatomist" },
+  { level: 9, min: 12000, title: "Master Surgeon" },
+  { level: 10, min: 18000, title: "Grand Anatomist" },
+];
+
 export const getRankFromXP = (xp: number) => {
-  if (xp >= 2000) return { level: 5, title: "Chief Anatomist" };
-  if (xp >= 1200) return { level: 4, title: "Anatomy Ace" };
-  if (xp >= 600) return { level: 3, title: "Osteology Scholar" };
-  if (xp >= 200) return { level: 2, title: "Lab Explorer" };
-  return { level: 1, title: "Bone Apprentice" };
+  let current = RANK_THRESHOLDS[0];
+  let nextMin = RANK_THRESHOLDS[1].min;
+  for (let i = 0; i < RANK_THRESHOLDS.length; i++) {
+    if (xp >= RANK_THRESHOLDS[i].min) {
+      current = RANK_THRESHOLDS[i];
+      nextMin = RANK_THRESHOLDS[i + 1]?.min ?? current.min + 5000;
+    }
+  }
+  return { level: current.level, title: current.title, currentMin: current.min, nextMin };
+};
+
+export const getCategoryXpMultiplier = (system: AnatomyUnit["system"]): number => {
+  if (system === "Skeletal") return 1.0;
+  if (system === "Muscular") return 1.05;
+  if (system === "Nervous" || system === "Cardiovascular") return 1.1;
+  return 1.15; // Digestive, Respiratory, Sensory
+};
+
+export const getTierXpMultiplier = (tier: DifficultyTier): number =>
+  tier === "hard" ? 1.5 : tier === "medium" ? 1.25 : 1.0;
+
+export const awardRunRewards = (params: {
+  unit: AnatomyUnit;
+  tier: DifficultyTier;
+  mode: "type" | "find" | "test" | "recall" | "lesson";
+  rawRunXp: number;
+  accuracy: number;
+  wpm: number;
+  zeroMisses: boolean;
+  completion?: { typeDone?: boolean; findDone?: boolean; testDone?: boolean };
+}) => {
+  const { unit, tier, mode, rawRunXp, accuracy, wpm, zeroMisses, completion } = params;
+  const prevProgress = loadProgress();
+  const prevTier = prevProgress[unit.id]?.tiers?.[tier] ?? {};
+  const wasCompleted =
+    mode === "find" ? Boolean(prevTier.findDone) : mode === "test" || mode === "recall" ? Boolean(prevTier.testDone) : Boolean(prevTier.typeDone);
+
+  const catMult = getCategoryXpMultiplier(unit.system);
+  const tierMult = getTierXpMultiplier(tier);
+  // Raw points are intentionally capped: answering every prompt correctly
+  // should feel rewarding, but a long chapter must not skip several ranks.
+  const cappedRunXp = Math.min(120, Math.max(0, rawRunXp));
+  const flawlessBonus = zeroMisses ? 25 : 10;
+  const firstClearBonus = wasCompleted ? 0 : 35;
+  const repeatFactor = wasCompleted ? 0.45 : 1.0;
+
+  const xpEarned = Math.max(
+    15,
+    Math.min(260, Math.round((cappedRunXp * catMult * tierMult + flawlessBonus) * repeatFactor + firstClearBonus))
+  );
+
+  const xpBefore = loadXP();
+  const rankBefore = getRankFromXP(xpBefore);
+  const newTotalXp = addXP(xpEarned);
+  const rankAfter = getRankFromXP(newTotalXp);
+
+  // Badge evaluation must see the run that just finished. The UI persists the
+  // tier immediately after this function returns, so project that completion
+  // into a copy without changing storage or first-clear XP calculations.
+  const projectedProgress = { ...prevProgress };
+  if (completion) {
+    const previous = prevProgress[unit.id] ?? {};
+    const projectedUnit = { ...previous, ...completion };
+    projectedUnit.stars = Number(Boolean(projectedUnit.typeDone)) + Number(Boolean(projectedUnit.findDone)) + Number(Boolean(projectedUnit.testDone));
+    projectedProgress[unit.id] = projectedUnit;
+  }
+
+  const prevBadges = new Set(loadBadges());
+  const newlyUnlockedBadges = evaluateUnlockedBadges({
+    unit,
+    tier,
+    mode,
+    accuracy,
+    wpm,
+    newTotalXp,
+    progressMap: projectedProgress,
+    allUnits: ANATOMY_UNITS,
+    existing: prevBadges,
+  });
+
+  saveBadges(Array.from(prevBadges));
+
+  return { xpEarned, newTotalXp, newlyUnlockedBadges, rankBefore, rankAfter };
 };
 
 export const loadProgress = (): MedAnatProgressMap => {

@@ -165,7 +165,7 @@ export default function MedAnatExplorePage() {
     <main className={`sa-page ${theme === "dark" ? "dark" : ""}`}>
       <SEOHead
         title={`${unit.title} — 3D Anatomy Explorer | MedAnat`}
-        description={`Explore ${unit.title} interactively in 3D. ${unit.subtitle || "Inspect labeled anatomical structures, layers, and clinical notes."}`}
+        description={`Explore ${unit.title} interactively in 3D. ${unit.tiers?.easy?.subtitle || unit.levelLabel || "Inspect labeled anatomical structures, layers, and clinical notes."}`}
         canonical={`/medanat/explore/${unit.id}`}
         isInternational
         skipDefaultKeywords
@@ -175,7 +175,7 @@ export default function MedAnatExplorePage() {
             "@context": "https://schema.org",
             "@type": "LearningResource",
             name: `${unit.title} — 3D Anatomy Explorer`,
-            description: unit.subtitle || `Interactive 3D anatomy explorer for ${unit.title}.`,
+            description: unit.tiers?.easy?.subtitle || unit.levelLabel || `Interactive 3D anatomy explorer for ${unit.title}.`,
             url: `https://examessentials.in/medanat/explore/${unit.id}`,
             educationalUse: "Interactive 3D anatomy study",
             learningResourceType: "3D Model",

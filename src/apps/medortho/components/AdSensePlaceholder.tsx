@@ -38,7 +38,22 @@ const AdSensePlaceholder: React.FC<AdSensePlaceholderProps> = ({
   const insRef = useRef<HTMLModElement | null>(null);
   const location = useLocation(); // Re-trigger push on every SPA route change
 
+  const [adFree, setAdFree] = React.useState(
+    () => typeof window !== "undefined" && window.localStorage?.getItem("medanat.noads.v1") === "1"
+  );
+
   useEffect(() => {
+    const sync = () => setAdFree(window.localStorage?.getItem("medanat.noads.v1") === "1");
+    window.addEventListener("medanat:noads-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("medanat:noads-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (adFree) return;
     // Small delay to ensure DOM has non-zero dimensions before AdSense reads size
     const timer = setTimeout(() => {
       try {
@@ -56,6 +71,8 @@ const AdSensePlaceholder: React.FC<AdSensePlaceholderProps> = ({
 
     return () => clearTimeout(timer);
   }, [location.pathname, layout]);
+
+  if (adFree) return null;
 
   const containerStyles: Record<string, string> = {
     sidebar: "w-full min-h-[250px] my-4",

@@ -154,7 +154,7 @@ export default function MedAnatPage() {
             <h2>Ready to name it from memory?</h2>
             <p>Start with a skull recall session, or open the full atlas to choose your next region.</p>
             <div className="ma-tour-actions">
-              <Link className="ma-tour-button" to="/medanat/play/skull/recall?tier=easy">Play Skull Recall <ArrowRight size={17} /></Link>
+              <Link className="ma-tour-button" to="/medanat/play/skull/type?tier=easy">Start Skull Learn It <ArrowRight size={17} /></Link>
               <Link className="ma-tour-secondary" to="/medanat/app">Browse the full atlas</Link>
             </div>
           </section>
