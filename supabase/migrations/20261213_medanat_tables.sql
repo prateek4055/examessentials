@@ -117,3 +117,22 @@ drop trigger if exists trg_protect_medanat_profile_plan on public.medanat_profil
 create trigger trg_protect_medanat_profile_plan
   before insert or update on public.medanat_profiles
   for each row execute function public.protect_medanat_profile_plan();
+
+-- Public Worldwide Leaderboard (safe columns only — no email/order/payment fields)
+alter table public.medanat_profiles
+  add column if not exists country_code text not null default 'GLOBAL';
+
+drop policy if exists "Public can read leaderboard fields" on public.medanat_profiles;
+create or replace view public.medanat_leaderboard as
+  select
+    id,
+    coalesce(nullif(trim(full_name), ''), 'Anatomy Scholar') as display_name,
+    xp,
+    jsonb_array_length(coalesce(badges, '[]'::jsonb)) as badge_count,
+    plan,
+    country_code
+  from public.medanat_profiles
+  order by xp desc, updated_at asc
+  limit 100;
+
+grant select on public.medanat_leaderboard to anon, authenticated;

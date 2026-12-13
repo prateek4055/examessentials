@@ -3781,6 +3781,25 @@ export const setLocalXP = (xp: number): number => {
 
 export const addXP = (amount: number): number => setLocalXP(loadXP() + Math.max(0, amount));
 
+/**
+ * Conservative XP ceiling derived from verified completion flags. This is used
+ * to repair balances created by the old uncapped reward formula without
+ * touching legitimate lesson progress.
+ */
+export const getVerifiedXpCeiling = (progress: MedAnatProgressMap): number => {
+  let completedModes = 0;
+  let completedUnits = 0;
+  Object.values(progress).forEach((unit) => {
+    const tiers = unit.tiers ? Object.values(unit.tiers) : [];
+    const modeFlags = tiers.length
+      ? tiers.reduce((sum, tier) => sum + Number(Boolean(tier.typeDone)) + Number(Boolean(tier.findDone)) + Number(Boolean(tier.testDone)), 0)
+      : Number(Boolean(unit.typeDone)) + Number(Boolean(unit.findDone)) + Number(Boolean(unit.testDone));
+    completedModes += modeFlags;
+    if ((unit.stars ?? 0) >= 3 || modeFlags >= 3) completedUnits += 1;
+  });
+  return Math.max(0, completedModes * 120 + completedUnits * 35);
+};
+
 export const loadBadges = (): string[] => {
   try {
     const raw = window.localStorage.getItem(BADGES_KEY);

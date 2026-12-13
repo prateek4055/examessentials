@@ -9,6 +9,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ScrollToTop from "@/components/ScrollToTop";
 import SocialProofPopup from "@/components/SocialProofPopup";
+import { CursorClickSound } from "@/lib/cursorClickSound";
 import { CartProvider } from "./apps/medposterhub/context/CartContext";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -142,6 +143,7 @@ const App = () => (
 
               </Routes>
               </Suspense>
+              <CursorClickSound />
               <SiteOverlays />
             </BrowserRouter>
           </TooltipProvider>

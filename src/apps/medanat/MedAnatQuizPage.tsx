@@ -23,6 +23,7 @@ import {
 } from "./medanatCurriculum";
 import { doesMeshMatchTarget, findTargetForMesh } from "./medanatMeshMap";
 import { MEDANAT_BADGES, type MedAnatBadge, playTrophyFanfare } from "./medanatBadges";
+import { getSharedAudioCtx, useSoundMuted } from "@/lib/cursorClickSound";
 import { checkUnitAccess, syncProgressToCloud, useMedAnatAuth } from "./medanatAuth";
 import { MedAnatAuthModal, MedAnatPaywallModal, BadgeMedallion } from "./MedAnatModals";
 import { MedAnatTrophyModal } from "./MedAnatTrophyModal";
@@ -71,28 +72,11 @@ const triggerHaptic = (type: "key" | "correct" | "wrong" | "win") => {
   }
 };
 
-let sharedAudioCtx: AudioContext | null = null;
-function getAudioCtx(): AudioContext | null {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
-      sharedAudioCtx = new AudioCtx();
-    }
-    if (sharedAudioCtx.state === "suspended") {
-      sharedAudioCtx.resume().catch(() => {});
-    }
-    return sharedAudioCtx;
-  } catch {
-    return null;
-  }
-}
-
 const playTone = (type: "key" | "correct" | "wrong" | "win", muted: boolean, pitchStep = 0) => {
   triggerHaptic(type);
   if (muted) return;
   try {
-    const ctx = getAudioCtx();
+    const ctx = getSharedAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
     const playNote = (freq: number, start: number, dur: number, vol: number, wave: OscillatorType = "sine", endFreq?: number) => {
@@ -187,7 +171,7 @@ export default function MedAnatQuizPage() {
   const [requeueBanner, setRequeueBanner] = useState("");
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useSoundMuted();
   const { theme, toggleTheme } = useMedAnatTheme();
   const { initialized, isSignedIn, isPro } = useMedAnatAuth();
   const access = checkUnitAccess(unit.id, tier, urlMode, isSignedIn, isPro);

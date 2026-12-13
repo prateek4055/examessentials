@@ -216,12 +216,14 @@ export function evaluateUnlockedBadges(params: {
   return newlyUnlocked;
 }
 
+import { getSharedAudioCtx, isSoundMuted } from "@/lib/cursorClickSound";
+
 /** Synthesizes the dramatic 3D Trophy reveal fanfare (shimmer sweep + deep gong + crystalline chime) via Web Audio API */
 export function playTrophyFanfare() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || isSoundMuted()) return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioCtx();
+    if (!ctx) return;
     const now = ctx.currentTime;
 
     // 1. Rising crystalline shimmer sweep (0.0s -> 0.55s)

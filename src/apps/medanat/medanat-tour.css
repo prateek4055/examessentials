@@ -160,3 +160,120 @@
 .ma-tour[data-theme="dark"] .ma-tour-answers [data-result="retry"] {background:#53352e}
 .ma-tour-secondary {color:var(--tour-green);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.ma-tour-stage{background:var(--paper)!important}.ma-tour-nav-actions .ma-tour-button{padding:8px 11px;font-size:.82rem}}
+
+/* Unified Single-Skull Stage + Delayed Country Flags Marquee */
+.ma-tour-lb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--tour-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ma-tour-lb-btn:hover { border-color: var(--tour-green); }
+
+.ma-unified-canvas-wrap {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.ma-unified-canvas-wrap > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.ma-tour .ma-unified-cinema,
+.ma-tour .ma-transparent-screen {
+  background: transparent !important;
+}
+.ma-tour .sc-copy {
+  z-index: 4;
+}
+.ma-tour-main {
+  z-index: 3;
+}
+.ma-tour-spacer {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ma-flags-band {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  padding: 28px 0 110px;
+  opacity: 0;
+  transform: translateY(22px);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ma-flags-band.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.ma-flags-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--tour-muted);
+  margin-bottom: 14px;
+}
+.ma-flags-label strong { color: var(--tour-green); }
+.ma-flags-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding: 6px 0;
+}
+@keyframes maFlagsScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ma-flags-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: maFlagsScroll 46s linear infinite;
+}
+.ma-flags-track:hover { animation-play-state: paused; }
+.ma-flag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 165, 130, 0.22);
+  background: var(--surface);
+  color: var(--tour-ink);
+  font-family: Fredoka, Inter, system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.12),
+    inset 0 2px 2px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.12);
+}
+.ma-flag-emoji { font-size: 16px; line-height: 1; }
+
+@media (max-width: 760px) {
+  .ma-unified-canvas-wrap { inset: 98px 0 42% 0; }
+  .ma-tour-spacer { display: none; }
+  .ma-tour-step {
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(8px);
+    padding-inline: 14px;
+    border-radius: 18px;
+  }
+}

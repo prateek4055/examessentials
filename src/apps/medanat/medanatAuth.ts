@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { loadBadges, loadXP, saveBadges, setLocalXP, type DifficultyTier } from "./medanatCurriculum";
+import { getVerifiedXpCeiling, loadBadges, loadProgress, loadXP, saveBadges, setLocalXP, type DifficultyTier, type MedAnatProgressMap } from "./medanatCurriculum";
 import { normalizeEarnedBadgeIds } from "./medanatBadges";
 
 export type MedAnatPlan = "free" | "semester" | "lifetime";
@@ -29,6 +29,27 @@ export const MUSCLE_UNIT_IDS = new Set([
   "pelvic-floor-muscles",
   "muscular",
 ]);
+
+export function detectCountryCode(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return "IN";
+    if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver")) return "CA";
+    if (tz.startsWith("America/Sao_Paulo")) return "BR";
+    if (tz.startsWith("America/")) return "US";
+    if (tz === "Europe/London") return "GB";
+    if (tz === "Europe/Berlin") return "DE";
+    if (tz === "Europe/Paris") return "FR";
+    if (tz.startsWith("Australia/")) return "AU";
+    if (tz === "Asia/Tokyo") return "JP";
+    if (tz === "Asia/Singapore") return "SG";
+    if (tz === "Asia/Dubai") return "AE";
+    const lang = (navigator.language || "").split("-")[1]?.toUpperCase();
+    return lang && lang.length === 2 ? lang : "US";
+  } catch {
+    return "US";
+  }
+}
 
 export function isIndiaUser(): boolean {
   try {
@@ -132,7 +153,7 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
     notify();
     return null;
   }
-  const db = supabase as any;
+  const db = supabase;
   const admin = isMedAnatAdmin(user.email);
   const { data } = await db
     .from("medanat_profiles")
@@ -140,13 +161,46 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
     .eq("id", user.id)
     .maybeSingle();
 
+  const { data: cloudProgressRows } = await db
+    .from("medanat_progress")
+    .select("unit_id, tier, learn_done, find_done, test_done")
+    .eq("user_id", user.id);
+  const verifiedProgress: MedAnatProgressMap = loadProgress();
+  (cloudProgressRows || []).forEach((row: { unit_id: string; tier: DifficultyTier; learn_done?: boolean; find_done?: boolean; test_done?: boolean }) => {
+    const current = verifiedProgress[row.unit_id] ?? {};
+    const existingTier = current.tiers?.[row.tier] ?? {};
+    const mergedTier = {
+      ...existingTier,
+      typeDone: Boolean(existingTier.typeDone || row.learn_done),
+      findDone: Boolean(existingTier.findDone || row.find_done),
+      testDone: Boolean(existingTier.testDone || row.test_done),
+    };
+    mergedTier.stars = Number(mergedTier.typeDone) + Number(mergedTier.findDone) + Number(mergedTier.testDone);
+    verifiedProgress[row.unit_id] = {
+      ...current,
+      tiers: { ...(current.tiers ?? {}), [row.tier]: mergedTier },
+      typeDone: Boolean(current.typeDone || mergedTier.typeDone),
+      findDone: Boolean(current.findDone || mergedTier.findDone),
+      testDone: Boolean(current.testDone || mergedTier.testDone),
+      stars: Number(Boolean(current.typeDone || mergedTier.typeDone)) + Number(Boolean(current.findDone || mergedTier.findDone)) + Number(Boolean(current.testDone || mergedTier.testDone)),
+    };
+  });
+  const progressCheckSucceeded = Array.isArray(cloudProgressRows);
+  const verifiedXpCeiling = progressCheckSucceeded || Object.keys(loadProgress()).length > 0
+    ? getVerifiedXpCeiling(verifiedProgress)
+    : Number.POSITIVE_INFINITY;
+
   const localXp = loadXP();
   const localBadges = loadBadges();
 
   if (data) {
     const cloudBadges = Array.isArray(data.badges) ? (data.badges as string[]) : [];
-    const mergedXp = Math.max(Number(data.xp || 0), localXp);
-    const mergedBadges = Array.from(new Set([...cloudBadges, ...localBadges, ...(admin ? ["pro_member"] : [])]));
+    const storedXp = Math.max(Number(data.xp || 0), localXp);
+    const mergedXp = Number.isFinite(verifiedXpCeiling) ? Math.min(storedXp, verifiedXpCeiling) : storedXp;
+    const mergedBadges = [
+      ...normalizeEarnedBadgeIds([...cloudBadges, ...localBadges]),
+      ...(admin ? ["pro_member"] : []),
+    ];
     const resolvedPlan: MedAnatPlan = admin ? "lifetime" : ((data.plan as MedAnatPlan) || "free");
     setLocalXP(mergedXp);
     saveBadges(mergedBadges);
@@ -163,6 +217,7 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
           badges: mergedBadges,
           plan: resolvedPlan,
           plan_expires_at: admin ? null : data.plan_expires_at || null,
+          country_code: detectCountryCode(),
           updated_at: new Date().toISOString(),
         })
         .eq("id", user.id);
@@ -178,18 +233,21 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
       plan_expires_at: admin ? null : data.plan_expires_at || null,
     };
   } else {
-    const initBadges = Array.from(new Set([...localBadges, ...(admin ? ["pro_member"] : [])]));
+    const initBadges = [
+      ...normalizeEarnedBadgeIds(localBadges),
+      ...(admin ? ["pro_member"] : []),
+    ];
     if (admin) saveBadges(initBadges);
     const newProfile: MedAnatProfile = {
       id: user.id,
       email: user.email || null,
       full_name: (user.user_metadata?.full_name as string) || user.email?.split("@")[0] || "Student",
-      xp: localXp,
+      xp: Number.isFinite(verifiedXpCeiling) ? Math.min(localXp, verifiedXpCeiling) : localXp,
       badges: initBadges,
       plan: admin ? "lifetime" : "free",
       plan_expires_at: null,
     };
-    await db.from("medanat_profiles").upsert(newProfile, { onConflict: "id" });
+    await db.from("medanat_profiles").upsert({ ...newProfile, country_code: detectCountryCode() }, { onConflict: "id" });
     currentProfile = newProfile;
   }
   setNoAdsFlag(admin || isPlanActive(currentProfile));
@@ -211,7 +269,7 @@ export async function syncProgressToCloud(
   earnedXpDelta: number
 ) {
   if (!currentUser || !currentProfile) return; // Sync only for signed-in users
-  const db = supabase as any;
+  const db = supabase;
 
   const nextBadges = new Set([...currentProfile.badges, ...loadBadges()]);
   if ((patch.bestWpm || 0) >= 40) nextBadges.add("speed_demon");

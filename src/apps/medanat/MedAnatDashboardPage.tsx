@@ -1,12 +1,14 @@
 import { useMedAnatTheme } from "./useMedAnatTheme";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Crown, Flame, Lock, Moon, Play, Search, Sparkles, Sun, Trophy, X } from "lucide-react";
+import { Crown, Flame, Lock, Moon, Play, Search, Sparkles, Sun, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { useSoundMuted } from "@/lib/cursorClickSound";
 import { useNavigate } from "react-router-dom";
 import logo from "@/assets/apps/medanat.png";
 import { checkUnitAccess, MEDANAT_BADGES, normalizeEarnedBadgeIds, type MedAnatBadge, useMedAnatAuth } from "./medanatAuth";
 import { MedAnatAuthModal, MedAnatPaywallModal, BadgeMedallion } from "./MedAnatModals";
 import { MedAnatBadgesGalleryModal, MedAnatTrophyModal } from "./MedAnatTrophyModal";
+import { MedAnatLeaderboardModal } from "./MedAnatLeaderboardModal";
 import SEOHead from "@/components/SEOHead";
 import {
   ANATOMY_UNITS,
@@ -146,6 +148,7 @@ export default function MedAnatDashboardPage() {
   const [systemFilter, setSystemFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const { theme, toggleTheme } = useMedAnatTheme();
+  const [muted, setMuted] = useSoundMuted();
   const { isSignedIn, isPro, isAdmin, profile, signOut } = useMedAnatAuth();
   const navigate = useNavigate();
   const [authOpen, setAuthOpen] = useState(false);
@@ -154,6 +157,7 @@ export default function MedAnatDashboardPage() {
   const [paywallPrompt, setPaywallPrompt] = useState<{ title?: string; subtitle?: string }>({});
   const [activeTrophy, setActiveTrophy] = useState<MedAnatBadge | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [lbOpen, setLbOpen] = useState(false);
 
   const progress = loadProgress();
   const summary = getProgressSummary(progress);
@@ -294,6 +298,9 @@ export default function MedAnatDashboardPage() {
         </div>
 
         <div className="sa-topbar-right">
+          <button type="button" className="sa-top-btn" onClick={() => setLbOpen(true)} title="Worldwide Leaderboard">
+            <Trophy className="w-3.5 h-3.5 text-amber-500" /> Ranks
+          </button>
           <span className="sa-xp-pill">Lv.{rank.level} · {totalXp} XP · ★ {summary.totalStars}/{summary.maxStars}</span>
           {!isPro ? (
             <button className="sa-top-btn ma-pro-topbtn" onClick={() => { setPaywallPrompt({}); setPaywallOpen(true); }}>
@@ -307,6 +314,14 @@ export default function MedAnatDashboardPage() {
             onClick={() => (isSignedIn ? signOut() : (setAuthPrompt({}), setAuthOpen(true)))}
           >
             {isSignedIn ? "Sign out" : "Sign in"}
+          </button>
+          <button
+            className="sa-top-btn"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            title={muted ? "Sound off — click to enable click & quiz sounds" : "Sound on — click to mute"}
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>
           <button
             className="sa-top-btn"
@@ -641,6 +656,7 @@ export default function MedAnatDashboardPage() {
         unlockedCount={unlockedBadgesCount}
         onClose={() => setActiveTrophy(null)}
       />
+      <MedAnatLeaderboardModal open={lbOpen} onClose={() => setLbOpen(false)} />
     </main>
   );
 }
