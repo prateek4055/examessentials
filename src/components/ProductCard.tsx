@@ -15,6 +15,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
 
   const hasImages = product.images && product.images.length > 0;
+  const cover = hasImages ? getCatalogImageUrl(product.images![0]) : "";
+  const small = cover.replace(".webp", "-320.webp");
 
   // For desktop hover
   const handleMouseEnter = useCallback(() => {
@@ -52,7 +54,9 @@ const ProductCard = ({ product }: ProductCardProps) => {
           {hasImages ? (
             <>
               <img
-                src={getCatalogImageUrl(product.images![0]) || ""}
+                src={cover}
+                srcSet={cover.startsWith("/catalog-thumbnails/") ? `${small} 1x, ${cover} 2x` : undefined}
+                onError={e => { e.currentTarget.removeAttribute("srcset"); }}
                 alt={product.title}
                 loading="lazy"
                 decoding="async"

@@ -292,7 +292,7 @@ async function generateSitemaps() {
         seenSlugs.add(slug);
         const catName = catMap.get(inst.categoryId) || 'Surgical Instruments';
         const imgTag = inst.imageName && fs.existsSync(path.resolve('public/medortho/instruments/images', inst.imageName))
-          ? `\n    <image:image>\n      <image:loc>${DOMAIN}/medortho/instruments/images/${encodeURIComponent(inst.imageName)}</image:loc>\n      <image:title>${escapeXml(inst.name)} - ${escapeXml(catName)}</image:title>\n      <image:caption>${escapeXml(inst.description || inst.name)}</image:caption>\n    </image:image>`
+          ? `\n    <image:image>\n      <image:loc>${DOMAIN}/medortho/instruments/images/${encodeURIComponent(inst.imageName)}</image:loc>\n    </image:image>`
           : '';
         instrumentsSitemap += `\n  <url>\n    <loc>${DOMAIN}/medortho/instruments/${slug}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>${imgTag}\n  </url>`;
       });

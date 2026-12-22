@@ -27,6 +27,7 @@ import { getSharedAudioCtx, useSoundMuted } from "@/lib/cursorClickSound";
 import { checkUnitAccess, syncProgressToCloud, useMedAnatAuth } from "./medanatAuth";
 import { MedAnatAuthModal, MedAnatPaywallModal, BadgeMedallion } from "./MedAnatModals";
 import { MedAnatTrophyModal } from "./MedAnatTrophyModal";
+import "./fonts";
 import "./medanat.css";
 
 const KB_NUM_ROW = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];

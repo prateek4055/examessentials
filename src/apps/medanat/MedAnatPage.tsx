@@ -10,6 +10,7 @@ import { CINEMA_SCENES, CinemaOverlaySection, UnifiedLandingSkullCanvas, type Un
 import { FlagsMarqueeBar, MedAnatLeaderboardModal } from "./MedAnatLeaderboardModal";
 import "./medanat-tour.css";
 import "./skull-cinema.css";
+import "./fonts";
 import "./medanat.css";
 
 const stops = [

@@ -129,7 +129,7 @@ const Class12Notes = () => {
     <>
       <SEOHead
         title="Class 12 Notes - Physics, Chemistry, Maths, Biology | Handwritten Notes PDF"
-        description="Buy premium Class 12 handwritten notes for Physics, Chemistry, Maths & Biology. CBSE board exam focused content by 95%+ scorers. Essential for NEET & JEE. Instant PDF delivery."
+        description="Buy premium Class 12 handwritten notes for Physics, Chemistry, Maths & Biology. Prepare for CBSE boards, NEET and JEE. Instant PDF delivery."
         canonical="/class-12-notes"
         keywords="class 12 notes, class 12 physics notes, class 12 chemistry notes, class 12 maths notes, class 12 biology notes, CBSE class 12 notes, handwritten notes class 12, topper notes class 12, NEET notes, JEE notes, board exam notes"
         structuredData={structuredData}

@@ -6,6 +6,7 @@ import SEOHead from "@/components/SEOHead";
 import CarouselQuizViewer, { getAngleLabel } from "./CarouselQuizViewer";
 import { ANATOMY_UNITS, DifficultyTier, getAllowedUnitTargets, getAnatomyUnit, getUnitQuestions, QuizQuestion } from "./medanatCurriculum";
 import { findTargetForMesh } from "./medanatMeshMap";
+import "./fonts";
 import "./medanat.css";
 
 const REGION_LAYER_GROUPS: { label: string; layers: { id: string; label: string }[] }[] = [
@@ -163,10 +164,11 @@ export default function MedAnatExplorePage() {
 
   return (
     <main className={`sa-page ${theme === "dark" ? "dark" : ""}`}>
+      <h1 className="sr-only">{unit.title} — 3D Anatomy Explorer</h1>
       <SEOHead
         title={`${unit.title} — 3D Anatomy Explorer | MedAnat`}
         description={`Explore ${unit.title} interactively in 3D. ${unit.tiers?.easy?.subtitle || unit.levelLabel || "Inspect labeled anatomical structures, layers, and clinical notes."}`}
-        canonical={`/medanat/explore/${unit.id}`}
+        canonical={`${location.pathname === '/medanat/region/skull' ? location.pathname : '/medanat/explore/' + unit.id}`}
         isInternational
         skipDefaultKeywords
         keywords={`${unit.title}, ${unit.system} anatomy, 3D anatomy explorer, interactive human anatomy, MedAnat`}
@@ -176,7 +178,7 @@ export default function MedAnatExplorePage() {
             "@type": "LearningResource",
             name: `${unit.title} — 3D Anatomy Explorer`,
             description: unit.tiers?.easy?.subtitle || unit.levelLabel || `Interactive 3D anatomy explorer for ${unit.title}.`,
-            url: `https://examessentials.in/medanat/explore/${unit.id}`,
+            url: `https://examessentials.in${location.pathname === '/medanat/region/skull' ? location.pathname : '/medanat/explore/' + unit.id}`,
             educationalUse: "Interactive 3D anatomy study",
             learningResourceType: "3D Model",
             inLanguage: "en",
@@ -188,7 +190,7 @@ export default function MedAnatExplorePage() {
               { "@type": "ListItem", position: 1, name: "Home", item: "https://examessentials.in/" },
               { "@type": "ListItem", position: 2, name: "MedAnat", item: "https://examessentials.in/medanat" },
               { "@type": "ListItem", position: 3, name: "3D Atlas", item: "https://examessentials.in/medanat/app" },
-              { "@type": "ListItem", position: 4, name: unit.title, item: `https://examessentials.in/medanat/explore/${unit.id}` },
+              { "@type": "ListItem", position: 4, name: unit.title, item: `https://examessentials.in${location.pathname === '/medanat/region/skull' ? location.pathname : '/medanat/explore/' + unit.id}` },
             ],
           },
         ]}

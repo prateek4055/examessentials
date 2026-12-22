@@ -92,13 +92,10 @@ const MedOrthoLayout: React.FC<MedOrthoLayoutProps> = ({ children }) => {
         </aside>
       </div>
 
-      {/* ── Sticky Bottom Anchor Ad (Mobile / Tablet only) ── */}
-      {/* Appears BELOW the content, ABOVE the app promo bar.  */}
-      {/* Tiny 320×50, user can dismiss with X button.         */}
       <AnchorAd />
 
-      {/* Mobile Sticky Bottom App Promo — stays at absolute bottom */}
-      <div className="xl:hidden fixed bottom-0 left-0 right-0 z-40 p-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+      {/* Mobile app promo */}
+      <div className="xl:hidden p-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-3 cursor-pointer">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center flex-shrink-0 shadow-md">
@@ -109,7 +106,7 @@ const MedOrthoLayout: React.FC<MedOrthoLayoutProps> = ({ children }) => {
               <p className="text-xs text-gray-500 dark:text-gray-400">Interactive 3D Models</p>
             </div>
           </div>
-          <a href="#" target="_blank" rel="noopener noreferrer">
+          <a href="/medortho">
              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full px-5">
                Open App
              </Button>

@@ -10,6 +10,7 @@ if (!origin || !key) throw new Error('Product thumbnails require the published c
 const client = createClient(process.env.USE_PROXIED_SUPABASE === 'true' ? 'https://examessentials.in/supabase-api' : origin, key);
 const { data, error } = await client.from('products').select('images').eq('published', true);
 if (error) throw new Error('Cannot read published product images.');
+const previous = JSON.parse(fs.readFileSync('src/lib/productThumbnails.json','utf8'));
 const manifest = {};
 fs.mkdirSync('public/catalog-thumbnails', { recursive: true });
 for (const source of new Set(data.flatMap(p => (p.images || []).slice(0, 4)))) {
@@ -26,8 +27,10 @@ for (const source of new Set(data.flatMap(p => (p.images || []).slice(0, 4)))) {
     await sharp(input).rotate().resize({ width: 640, height: 850, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`public${filename}`);
     manifest[source] = filename;
   } catch {
+    if (previous[source] && fs.existsSync('public'+previous[source])) manifest[source] = previous[source];
     console.warn('A catalog image could not be resized; the original remains available.');
   }
 }
+await import('./catalog-small.js');
 fs.writeFileSync('src/lib/productThumbnails.json', JSON.stringify(manifest, null, 2) + '\n');
 console.log(`Generated ${Object.keys(manifest).length} catalog thumbnails; full-size originals preserved.`);

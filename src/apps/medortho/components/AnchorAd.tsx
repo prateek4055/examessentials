@@ -63,10 +63,8 @@ const AnchorAd: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-30 xl:hidden"
+      className="adsense-container relative mx-auto my-4 w-full xl:hidden"
       style={{
-        // Sits ABOVE the mobile app promo bar (which is z-40)
-        // On desktop, sidebar ad is sufficient — anchor only shows on mobile/tablet
         background: "rgba(255,255,255,0.97)",
         backdropFilter: "blur(8px)",
         borderTop: "1px solid rgba(0,0,0,0.07)",

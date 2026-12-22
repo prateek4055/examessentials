@@ -21,6 +21,7 @@ import {
   loadProgress,
   loadXP,
 } from "./medanatCurriculum";
+import "./fonts";
 import "./medanat.css";
 
 type RegionKey = "all" | "head" | "spine" | "upper" | "pelvis" | "lower" | "joints" | "viscera";

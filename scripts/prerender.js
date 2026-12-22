@@ -1,3 +1,4 @@
+import { instrumentSeo, instrumentIndexSeo, instrumentImageUrl, relatedInCategory } from '../src/lib/instrumentSeo.js';
 import { medicalDescription } from '../src/lib/medicalSeo.js';
 import { loadPosterData } from './load-poster-data.js';
 import { isPlaceholderContent } from '../src/lib/contentEligibility.js';
@@ -301,6 +302,12 @@ async function runPrerender() {
     process.exit(1);
   }
 
+  const { createServer } = await import('vite');
+  const loader = await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});
+  let units;
+  try {
+    ({ANATOMY_UNITS: units} = await loader.ssrLoadModule('/src/apps/medanat/medanatCurriculum.ts'));
+  } finally { await loader.close(); }
   const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
   const testRecords = JSON.parse(fs.readFileSync(testsDataPath, 'utf8'));
   const testsList = testRecords.filter((t, i) => testRecords.findIndex(other => testSlug(other.title) === testSlug(t.title)) === i);
@@ -374,110 +381,6 @@ async function runPrerender() {
       bodyContent: `<main class="max-w-6xl mx-auto px-4 py-12"><h1>Study Notes</h1><ul>${dbProducts.map(p => `<li><a href="/product/${escapeHtml(p.id)}">${escapeHtml(p.title)}</a><p>${escapeHtml(p.description)}</p></li>`).join('')}</ul></main>`
     }));
 
-    // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
-    writePage('medanat', generatePageHtml(templateHtml, {
-      title: 'MedAnat 3D Anatomy Atlas | Exam Essentials',
-      description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
-      canonical: `${DOMAIN}/medanat`,
-      ogImage: `${DOMAIN}/og-image.png`,
-      keywords: '3D human anatomy atlas, interactive 3D anatomy, skull anatomy 3D, cranial nerves 3D, muscles bones arteries veins 3D, medical anatomy quiz, MedAnat',
-      schemas: [{
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: 'MedAnat 3D Human Anatomy Atlas',
-        url: `${DOMAIN}/medanat`,
-        applicationCategory: 'EducationalApplication',
-        operatingSystem: 'Any',
-        browserRequirements: 'Requires WebGL',
-        description: 'Interactive 3D human anatomy atlas with layered regional models, cranial nerves, vascular pathways, and active recall quizzes.',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      }],
-      bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
-      <h1>MedAnat — Interactive 3D Human Anatomy Atlas</h1>
-      <p>Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.</p>
-      <nav aria-label="MedAnat sections">
-        <a href="/medanat/app">Open 3D Atlas</a> ·
-        <a href="/medanat/explore/skull">Explore Skull Bones</a> ·
-        <a href="/medanat/explore/skull-muscles">Explore Skull Muscles</a> ·
-        <a href="/medanat/explore/skull-nerves">Explore Cranial Nerves</a> ·
-        <a href="/medanat/explore/skull-arteries">Explore Skull Arteries</a> ·
-        <a href="/medanat/explore/skull-veins">Explore Skull Veins</a> ·
-        <a href="/medanat/explore/skull-organs">Explore Brain &amp; Organs</a>
-      </nav>
-    </main>`
-    }));
-    console.log('✅ Pre-rendered /medanat');
-
-    writePage('medanat/app', generatePageHtml(templateHtml, {
-      title: 'MedAnat 3D Atlas: Anatomy Regions & Systems',
-      description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
-      canonical: `${DOMAIN}/medanat/app`,
-      ogImage: `${DOMAIN}/og-image.png`,
-      keywords: '3D anatomy atlas, human anatomy regions, skeletal system 3D, muscular system 3D, cranial nerves 3D, vascular anatomy 3D, MedAnat',
-      schemas: [{
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: 'MedAnat 3D Human Anatomy Atlas',
-        description: 'Browse 52 interactive 3D human anatomy units across skeletal, muscular, nervous, arterial, venous, and visceral systems.',
-        url: `${DOMAIN}/medanat/app`,
-        inLanguage: 'en',
-      }],
-      bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
-      <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
-      <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
-      <a href="/medanat">Back to MedAnat Tour</a>
-    </main>`
-    }));
-    console.log('✅ Pre-rendered /medanat/app');
-
-    writePage('medanat/region/skull', generatePageHtml(templateHtml, {
-      title: 'Skull Regional Anatomy in 3D — MedAnat',
-      description: 'Learn skull bones, head muscles, cranial nerves, arteries, veins and special-sense organs in an interactive 3D anatomy atlas.',
-      canonical: `${DOMAIN}/medanat/region/skull`,
-      ogImage: `${DOMAIN}/og-image.png`,
-      keywords: 'skull anatomy 3D, skull bones, cranial nerves, head muscles, MedAnat',
-      schemas: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: 'Skull Regional Anatomy in 3D', description: 'Progressive 3D study of skull bones, muscles, nerves, vessels and organs.', url: `${DOMAIN}/medanat/region/skull`, learningResourceType: 'Interactive anatomy atlas', educationalUse: 'Study', inLanguage: 'en', isAccessibleForFree: true }],
-      bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12"><nav aria-label="Breadcrumb"><a href="/medanat">MedAnat</a> / <a href="/medanat/app">3D Atlas</a></nav><h1>Skull Regional Anatomy in 3D</h1><p>Study skull bones, muscles, cranial nerves, arteries, veins and organs with progressive regional layers.</p><p><a href="/medanat/explore/skull">Explore skull bones</a> · <a href="/medanat/app">Open the full atlas</a></p></main>`,
-    }));
-    console.log('✅ Pre-rendered /medanat/region/skull');
-
-    // Generate crawlable entry documents for every public MedAnat unit listed in
-    // the sitemap. The client-side atlas still renders the interactive viewer,
-    // while crawlers receive a stable title, canonical URL, H1 and navigation.
-    try {
-      const curriculumSrc = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/apps/medanat/medanatCurriculum.ts'),
-        'utf8'
-      );
-      const anatomyUnits = [...curriculumSrc.matchAll(/^\s*id:\s*"([a-z0-9-]+)"[\s\S]*?^\s*title:\s*"([^"]+)"/gm)]
-        .map(([, id, title]) => ({ id, title }));
-      const uniqueUnits = [...new Map(anatomyUnits.map((unit) => [unit.id, unit])).values()];
-      for (const unit of uniqueUnits) {
-        const url = `${DOMAIN}/medanat/explore/${unit.id}`;
-        writePage(`medanat/explore/${unit.id}`, generatePageHtml(templateHtml, {
-          title: `${unit.title} — 3D Anatomy Explorer | MedAnat`,
-          description: `Explore ${unit.title} interactively in 3D with labeled structures, regional layers and clinical anatomy notes.`,
-          canonical: url,
-          ogImage: `${DOMAIN}/og-image.png`,
-          keywords: `${unit.title}, 3D anatomy, interactive anatomy atlas, MedAnat`,
-          schemas: [{
-            '@context': 'https://schema.org',
-            '@type': 'LearningResource',
-            name: `${unit.title} — 3D Anatomy Explorer`,
-            description: `Interactive 3D anatomy explorer for ${unit.title}.`,
-            url,
-            learningResourceType: 'Interactive anatomy atlas',
-            educationalUse: 'Study',
-            inLanguage: 'en',
-            isAccessibleForFree: true,
-          }],
-          bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12"><nav aria-label="Breadcrumb"><a href="/medanat">MedAnat</a> / <a href="/medanat/app">3D Atlas</a></nav><h1>${escapeHtml(unit.title)} — 3D Anatomy Explorer</h1><p>Explore ${escapeHtml(unit.title)} interactively in the MedAnat 3D human anatomy atlas.</p><p><a href="/medanat/app">Open the full atlas</a> · <a href="/medanat">Return to the MedAnat tour</a></p></main>`,
-        }));
-      }
-      console.log(`✅ Pre-rendered ${uniqueUnits.length} MedAnat unit pages`);
-    } catch (error) {
-      console.warn('⚠️ Could not pre-render MedAnat units:', error.message);
-    }
     for (const product of dbProducts) {
       const url = `${DOMAIN}/product/${product.id}`;
       const title = titleFor(product);
@@ -492,61 +395,6 @@ async function runPrerender() {
         bodyContent: `<main class="max-w-4xl mx-auto px-4 py-12"><nav><a href="/products">Study Notes</a></nav><h1>${escapeHtml(product.title)}</h1><img src="${escapeHtml(productImage(product))}" alt="${escapeHtml(product.title)}" /><p>${escapeHtml(product.description)}</p><p>₹${escapeHtml(String(product.price))}</p></main>`
       }));
 
-      // Pre-render /medanat and /medanat/app for SEO crawlers without affecting client-side 3D scroll animation
-      writePage('medanat', generatePageHtml(templateHtml, {
-        title: 'MedAnat — Interactive 3D Human Anatomy Atlas | Exam Essentials',
-        description: 'Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.',
-        canonical: `${DOMAIN}/medanat`,
-        ogImage: `${DOMAIN}/og-image.png`,
-        keywords: '3D human anatomy atlas, interactive 3D anatomy, skull anatomy 3D, cranial nerves 3D, muscles bones arteries veins 3D, medical anatomy quiz, MedAnat',
-        schemas: [{
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: 'MedAnat 3D Human Anatomy Atlas',
-          url: `${DOMAIN}/medanat`,
-          applicationCategory: 'EducationalApplication',
-          operatingSystem: 'Any',
-          browserRequirements: 'Requires WebGL',
-          description: 'Interactive 3D human anatomy atlas with layered regional models, cranial nerves, vascular pathways, and active recall quizzes.',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        }],
-        bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
-      <h1>MedAnat — Interactive 3D Human Anatomy Atlas</h1>
-      <p>Explore human anatomy in 3D, study the bones, muscles, cranial nerves, arteries, veins, and organs of the skull, and practise identifying structures with MedAnat.</p>
-      <nav aria-label="MedAnat sections">
-        <a href="/medanat/app">Open 3D Atlas</a> ·
-        <a href="/medanat/explore/skull">Explore Skull Bones</a> ·
-        <a href="/medanat/explore/skull-muscles">Explore Skull Muscles</a> ·
-        <a href="/medanat/explore/skull-nerves">Explore Cranial Nerves</a> ·
-        <a href="/medanat/explore/skull-arteries">Explore Skull Arteries</a> ·
-        <a href="/medanat/explore/skull-veins">Explore Skull Veins</a> ·
-        <a href="/medanat/explore/skull-organs">Explore Brain &amp; Organs</a>
-      </nav>
-    </main>`
-      }));
-      console.log('✅ Pre-rendered /medanat');
-
-      writePage('medanat/app', generatePageHtml(templateHtml, {
-        title: 'MedAnat 3D Atlas — All Anatomical Regions & Systems | Exam Essentials',
-        description: 'Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.',
-        canonical: `${DOMAIN}/medanat/app`,
-        ogImage: `${DOMAIN}/og-image.png`,
-        keywords: '3D anatomy atlas, human anatomy regions, skeletal system 3D, muscular system 3D, cranial nerves 3D, vascular anatomy 3D, MedAnat',
-        schemas: [{
-          '@context': 'https://schema.org',
-          '@type': 'CollectionPage',
-          name: 'MedAnat 3D Human Anatomy Atlas',
-          description: 'Browse 52 interactive 3D human anatomy units across skeletal, muscular, nervous, arterial, venous, and visceral systems.',
-          url: `${DOMAIN}/medanat/app`,
-          inLanguage: 'en',
-        }],
-        bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
-      <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
-      <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
-      <a href="/medanat">Back to MedAnat Tour</a>
-    </main>`
-      }));
-      console.log('✅ Pre-rendered /medanat/app');
     }
   }
 
@@ -852,6 +700,7 @@ async function runPrerender() {
           <h2 id="all-tests" class="text-2xl font-bold mb-6 text-gray-900">All special tests A–Z</h2>
           <div class="space-y-4">
             ${allTestsContent}
+            ${dbArticles.filter(a=>a.app_id==='medortho' && a.slug && !testsList.some(t=>testSlug(t.title)===a.slug)).map(a=>`<a href="/medortho/tests/${escapeHtml(a.slug)}">${escapeHtml(a.title)}</a>`).join(' ')}
           </div>
         </div>
       </div>
@@ -930,12 +779,41 @@ async function runPrerender() {
     bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12">
       <h1>MedAnat 3D Atlas — All Anatomical Regions &amp; Systems</h1>
       <p>Browse 52 interactive 3D human anatomy units across bones, muscles, cranial nerves, arteries, veins, and organs.</p>
-      <a href="/medanat">Back to MedAnat Tour</a>
+      <a href="/medanat/region/skull">Skull region</a>
+      <ul>${units.map(u=>`<li><a href="${u.explorePath}">${escapeHtml(u.title)}</a></li>`).join('')}</ul>
+      <a href="/medanat">Back to MedAnat Tour</a> · <a href="/">Exam Essentials</a>
     </main>`
   }));
   console.log('✅ Pre-rendered /medanat/app');
 
 
+    writePage('medanat/region/skull', generatePageHtml(templateHtml, {
+      title: 'Skull Regional Anatomy in 3D — MedAnat',
+      description: 'Learn skull bones, head muscles, cranial nerves, arteries, veins and special-sense organs in an interactive 3D anatomy atlas.',
+      canonical: `${DOMAIN}/medanat/region/skull`,
+      ogImage: `${DOMAIN}/og-image.png`,
+      keywords: 'skull anatomy 3D, skull bones, cranial nerves, head muscles, MedAnat',
+      schemas: [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: 'Skull Regional Anatomy in 3D', description: 'Progressive 3D study of skull bones, muscles, nerves, vessels and organs.', url: `${DOMAIN}/medanat/region/skull`, learningResourceType: 'Interactive anatomy atlas', educationalUse: 'Study', inLanguage: 'en', isAccessibleForFree: true }],
+      bodyContent: `<main class="max-w-5xl mx-auto px-5 py-12"><nav aria-label="Breadcrumb"><a href="/medanat">MedAnat</a> / <a href="/medanat/app">3D Atlas</a></nav><h1>Skull Regional Anatomy in 3D</h1><p>Study skull bones, muscles, cranial nerves, arteries, veins and organs with progressive regional layers.</p><p><a href="/medanat/explore/skull">Explore skull bones</a> · <a href="/medanat/app">Open the full atlas</a></p></main>`,
+    }));
+    console.log('✅ Pre-rendered /medanat/region/skull');
+
+  for (const u of units) {
+    const url = DOMAIN + u.explorePath;
+    const labels = [...new Set([...u.questions,...Object.values(u.tiers??{}).flatMap(t=>t.questions)].map(q=>q.answer))];
+    const title = u.title+' — 3D Anatomy Explorer | MedAnat';
+    const description = 'Explore '+u.title+' interactively in 3D. '+(u.tiers?.easy?.subtitle || u.levelLabel || 'Inspect labeled anatomical structures, layers, and clinical notes.');
+    writePage(u.explorePath.slice(1),generatePageHtml(templateHtml,{
+      title,description,canonical:url,ogImage:DOMAIN+'/og-image.png',
+      schemas:[{'@context':'https://schema.org','@type':'LearningResource',name:title,url,description}],
+      bodyContent:`<main><a href="/medanat/app">MedAnat atlas</a><h1>${escapeHtml(u.title)} — 3D Anatomy Explorer</h1><p>${escapeHtml(description)}</p><h2>Structures in this unit</h2><ul>${labels.map(label=>'<li>'+escapeHtml(label)+'</li>').join('')}</ul></main>`
+    }));
+    for (const mode of ['type','find','recall']) {
+      const route = 'medanat/play/'+u.id+'/'+mode;
+      writePage(route,generatePageHtml(templateHtml,{title:u.title+' practice | MedAnat',canonical:DOMAIN+'/'+route,noIndex:true,
+        description:'Interactive MedAnat practice.',ogImage:DOMAIN+'/og-image.png',bodyContent:'<main><h1>'+escapeHtml(u.title)+' practice</h1><a href="/medanat/app">Back to atlas</a></main>'}));
+    }
+  }
   // 3. Pre-render Category pages (shoulder, knee, etc.)
   const categories = [
     { raw: "shoulder", dbName: "Shoulder", formatted: "Shoulder" },
@@ -1030,9 +908,7 @@ async function runPrerender() {
     const schemas = buildWikiArticleStructuredData('medortho', t, slug);
 
     // Find related tests in the same category
-    const related = testsList
-      .filter(rt => rt.category === t.category && rt.id !== t.id && rt.title)
-      .slice(0, 4);
+    const related = relatedInCategory(testsList.filter(rt=>rt.title),t,'category',4);
 
     let relatedHtml = '';
     if (related.length > 0) {
@@ -1090,7 +966,7 @@ async function runPrerender() {
           </header>
           ${imageFilename ? `
           <div class="mb-8 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex justify-center">
-            <img src="/medortho/tests/images/${imageFilename}" alt="${escapeHtml(t.title)} Orthopedic Special Test" width="${imageMetadata[imageFilename]?.width || ""}" height="${imageMetadata[imageFilename]?.height || ""}" fetchpriority="high" decoding="async" class="max-h-[400px] object-contain" />
+            <img src="/medortho/tests/images/${imageFilename}" alt="${escapeHtml(t.title)} ${escapeHtml(t.category)} orthopedic special test demonstration" width="${imageMetadata[imageFilename]?.width || ""}" height="${imageMetadata[imageFilename]?.height || ""}" fetchpriority="high" decoding="async" class="max-h-[400px] object-contain" />
           </div>
           ` : ''}
 
@@ -1152,13 +1028,9 @@ async function runPrerender() {
       </div>
     `
 
-    const enrichedDesc = cleanDesc.length < 100
-      ? `Learn how to perform ${t.title} (${t.category} special test): ${cleanDesc} Includes procedure, positive sign, and clinical significance.`
-      : cleanDesc;
-
     const testPageOptions = {
-      title: `${t.title} – ${t.category} Special Test | MedOrtho`,
-      description: enrichedDesc,
+      title: `${t.title} — ${t.category} Special Test | MedOrtho`,
+      description: cleanDesc,
       keywords: `${t.title}, ${t.category} test, orthopedic special test, medortho wiki, ${t.subCategory || ''}`,
       canonical: `${DOMAIN}/medortho/tests/${slug}`,
       ogImage: ogImage,
@@ -1714,8 +1586,8 @@ async function runPrerender() {
     },
     {
       route: 'class-12-notes',
-      title: "Class 12 Handwritten Notes | Physics, Chemistry & Biology",
-      description: "Buy premium Class 12 handwritten notes for Physics, Chemistry, Maths & Biology. CBSE board exam focused content by 95%+ scorers. Essential for NEET & JEE. Instant PDF delivery.",
+      title: "Class 12 Notes - Physics, Chemistry, Maths, Biology | Handwritten Notes PDF",
+      description: "Buy premium Class 12 handwritten notes for Physics, Chemistry, Maths & Biology. Prepare for CBSE boards, NEET and JEE. Instant PDF delivery.",
       keywords: "class 12 notes, class 12 physics notes, class 12 chemistry notes, class 12 maths notes, class 12 biology notes, CBSE class 12 notes, handwritten notes class 12, topper notes class 12, NEET notes, JEE notes, board exam notes",
       bodyContent: `
         <div class="max-w-4xl mx-auto px-4 py-16 text-left text-white">
@@ -1888,7 +1760,7 @@ async function runPrerender() {
   }));
 
   // These routes remain functional but must never inherit public homepage SEO.
-  for (const route of ['auth', 'profile', 'cart', 'admin', 'neet-app', 'medposterhub/checkout', 'medposterhub/success']) {
+  for (const route of ['auth', 'profile', 'cart', 'admin', 'neet-app', 'medanat/play', 'medposterhub/checkout', 'medposterhub/success']) {
     writePage(route, generatePageHtml(templateHtml, {
       title: 'Account and Private Services | Exam Essentials', description: 'Account, checkout and private services for Exam Essentials.',
       canonical: `${DOMAIN}/${route}`, noIndex: true, ogImage: `${DOMAIN}/og-image.png`,
@@ -1956,7 +1828,7 @@ async function runPrerender() {
           }
         }
       ],
-      bodyContent: rootDivContent + `<section><h2>Study materials</h2><p>Handwritten notes for Class 11 and Class 12 students preparing for CBSE, NEET and JEE.</p><ul>${dbProducts.map(p => `<li><a href="/product/${escapeHtml(p.id)}">${escapeHtml(p.title)}</a></li>`).join('')}</ul></section><section><h2>Medical learning resources</h2><p>Browse orthopedic examination references and medical anatomy posters for study and clinics.</p><a href="/medortho">MedOrtho special tests</a><a href="/medposterhub">Medical anatomy posters</a></section>`
+      bodyContent: rootDivContent + `<nav aria-label="Explore Exam Essentials"><a href="/">Home</a> · <a href="/medanat/app">MedAnat</a> · <a href="/medortho/instruments">Surgical instruments</a> · <a href="/medcardio">MedCardio</a> · <a href="/medphysio">MedPhysio</a> · <a href="/medradio">MedRadio</a> · <a href="/medpharma">MedPharma</a> · <a href="/privacy-policy">Privacy</a> · <a href="/terms-and-conditions">Terms</a> · <a href="/refund-policy">Refunds</a> · <a href="/shipping-policy">Shipping</a></nav><section><h2>Study materials</h2><p>Handwritten notes for Class 11 and Class 12 students preparing for CBSE, NEET and JEE.</p><ul>${dbProducts.map(p => `<li><a href="/product/${escapeHtml(p.id)}">${escapeHtml(p.title)}</a></li>`).join('')}</ul></section><section><h2>Medical learning resources</h2><p>Browse orthopedic examination references and medical anatomy posters for study and clinics.</p><a href="/medortho">MedOrtho special tests</a><a href="/medposterhub">Medical anatomy posters</a></section>`
     };
 
     const preRenderedHomeHtml = generatePageHtml(templateHtml, homePageOptions);
@@ -1977,8 +1849,7 @@ async function runPrerender() {
       const instIndexDir = path.join(distDir, 'medortho', 'instruments');
       fs.mkdirSync(instIndexDir, { recursive: true });
       const instIndexHtml = generatePageHtml(templateHtml, {
-        title: 'Surgical Instruments Atlas (380+ Tools with Images) | MedOrtho',
-        description: 'Browse 380+ orthopedic and general surgical instruments with high-resolution images, clinical uses, parts, and viva tips for MBBS and MS Orthopedics.',
+        ...instrumentIndexSeo,
         keywords: 'surgical instruments, orthopedic instruments, surgical tools with images, MBBS viva instruments, MedOrtho',
         canonical: `${DOMAIN}/medortho/instruments`,
         ogImage: `${DOMAIN}/medortho_logo.png`,
@@ -1989,7 +1860,7 @@ async function runPrerender() {
           url: `${DOMAIN}/medortho/instruments`,
           description: 'Complete visual atlas of 380+ surgical instruments with clinical uses and images.',
         }],
-        bodyContent: `<h1>Orthopedic & General Surgical Instruments</h1><p>Browse ${instruments.length} surgical instruments with high-resolution images and clinical uses.</p><ul>${instruments.slice(0, 60).map(i => {
+        bodyContent: `<h1>Orthopedic & General Surgical Instruments</h1><p>Browse ${instruments.length} surgical instruments with high-resolution images and clinical uses.</p><ul>${instruments.map(i => {
           const s = String(i.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
           return `<li><a href="/medortho/instruments/${s}">${escapeHtml(i.name)}</a></li>`;
         }).join('')}</ul>`,
@@ -2003,76 +1874,19 @@ async function runPrerender() {
         if (!slug || seenSlugs.has(slug)) continue;
         seenSlugs.add(slug);
         const catName = catMap.get(inst.categoryId) || 'Surgical Instruments';
-        const imgUrl = inst.imageName
-          ? `${DOMAIN}/medortho/instruments/images/${encodeURIComponent(inst.imageName)}`
-          : `${DOMAIN}/medortho_logo.png`;
-        const pageUrl = `${DOMAIN}/medortho/instruments/${slug}`;
-        const rawDesc = inst.description || `${inst.name} surgical instrument uses, parts, and clinical tips.`;
-        const desc = rawDesc.length < 95
-          ? `${inst.name} (${catName}): ${rawDesc} Learn clinical uses, key parts, and viva tips on MedOrtho.`.slice(0, 158)
-          : rawDesc.slice(0, 158);
+        const seo = instrumentSeo({...inst, categoryName:catName});
+        const imgUrl = instrumentImageUrl(inst.imageName);
         const instDir = path.join(instIndexDir, slug);
         fs.mkdirSync(instDir, { recursive: true });
 
         const toList = (v) => !v ? [] : Array.isArray(v) ? v.map(s => String(s).trim()).filter(Boolean) : String(v).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         const usesList = toList(inst.uses);
         const partsList = toList(inst.parts);
-        const relatedInsts = instruments.filter(r => r.id !== inst.id && r.categoryId === inst.categoryId).slice(0, 6);
-
-        const faqEntities = [
-          {
-            '@type': 'Question',
-            name: `What is ${inst.name} used for?`,
-            acceptedAnswer: { '@type': 'Answer', text: usesList.length ? usesList.join(' ') : rawDesc },
-          },
-          ...(partsList.length ? [{
-            '@type': 'Question',
-            name: `What are the key parts of ${inst.name}?`,
-            acceptedAnswer: { '@type': 'Answer', text: partsList.join(', ') },
-          }] : []),
-          ...(inst.clinicalTip ? [{
-            '@type': 'Question',
-            name: `What is a key clinical or viva tip for ${inst.name}?`,
-            acceptedAnswer: { '@type': 'Answer', text: inst.clinicalTip },
-          }] : []),
-        ];
-
+        const relatedInsts = relatedInCategory(instruments,inst,'categoryId',6);
         const html = generatePageHtml(templateHtml, {
-          title: `${inst.name} — Uses, Parts & Image | MedOrtho`,
-          description: desc,
-          keywords: `${inst.name}, ${catName}, surgical instrument, orthopedic instrument, uses, parts, viva, MedOrtho`,
-          canonical: pageUrl,
-          ogImage: imgUrl,
-          schemas: [
-            {
-              '@context': 'https://schema.org',
-              '@type': 'MedicalWebPage',
-              name: inst.name,
-              description: desc,
-              url: pageUrl,
-              primaryImageOfPage: {
-                '@type': 'ImageObject',
-                url: imgUrl,
-                name: `${inst.name} surgical instrument`,
-                caption: desc,
-              },
-            },
-            {
-              '@context': 'https://schema.org',
-              '@type': 'FAQPage',
-              mainEntity: faqEntities,
-            },
-            {
-              '@context': 'https://schema.org',
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'MedOrtho', item: `${DOMAIN}/medortho` },
-                { '@type': 'ListItem', position: 2, name: 'Surgical Instruments', item: `${DOMAIN}/medortho/instruments` },
-                { '@type': 'ListItem', position: 3, name: inst.name, item: pageUrl },
-              ],
-            },
-          ],
-          bodyContent: `<article><nav><a href="/medortho">MedOrtho</a> / <a href="/medortho/instruments">Surgical Instruments</a> / <span>${escapeHtml(inst.name)}</span></nav><h1>${escapeHtml(inst.name)}</h1><p><strong>Category:</strong> ${escapeHtml(catName)}</p><img src="${imgUrl}" alt="${escapeHtml(inst.name)} surgical instrument" title="${escapeHtml(inst.name)}" /><p>${escapeHtml(inst.description || '')}</p><p>${escapeHtml(inst.detailedDescription || '')}</p>${usesList.length ? `<section><h2>Clinical Uses</h2><ul>${usesList.map(u => `<li>${escapeHtml(u)}</li>`).join('')}</ul></section>` : ''}${partsList.length ? `<section><h2>Key Parts &amp; Anatomy</h2><ul>${partsList.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></section>` : ''}${inst.clinicalTip ? `<section><h2>Clinical &amp; Viva Tip</h2><p>${escapeHtml(inst.clinicalTip)}</p></section>` : ''}${relatedInsts.length ? `<section><h2>Related ${escapeHtml(catName)}</h2><ul>${relatedInsts.map(r => { const rs = String(r.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); return `<li><a href="/medortho/instruments/${rs}">${escapeHtml(r.name)}</a></li>`; }).join('')}</ul></section>` : ''}</article>`,
+          title: seo.title, description: seo.description, canonical: seo.canonical,
+          ogImage: seo.image, schemas: seo.schemas,
+          bodyContent: `<article><nav><a href="/medortho">MedOrtho</a> / <a href="/medortho/instruments">Surgical Instruments</a> / <span>${escapeHtml(inst.name)}</span></nav><h1>${escapeHtml(inst.name)}</h1><p><strong>Category:</strong> ${escapeHtml(catName)}</p>${imgUrl ? `<img src="${imgUrl}" alt="${escapeHtml(inst.name)} surgical instrument" fetchpriority="high" decoding="async" />` : ""}<p>${escapeHtml(inst.description || '')}</p><p>${escapeHtml(inst.detailedDescription || '')}</p>${usesList.length ? `<section><h2>Clinical Uses</h2><ul>${usesList.map(u => `<li>${escapeHtml(u)}</li>`).join('')}</ul></section>` : ''}${partsList.length ? `<section><h2>Key Parts &amp; Anatomy</h2><ul>${partsList.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></section>` : ''}${inst.clinicalTip ? `<section><h2>Clinical &amp; Viva Tip</h2><p>${escapeHtml(inst.clinicalTip)}</p></section>` : ''}<section><h2>Frequently asked questions</h2>${seo.faqs.map(f=>`<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`).join('')}</section>${relatedInsts.length ? `<section><h2>Related ${escapeHtml(catName)}</h2><ul>${relatedInsts.map(r => { const rs = String(r.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); return `<li><a href="/medortho/instruments/${rs}">${escapeHtml(r.name)}</a></li>`; }).join('')}</ul></section>` : ''}</article>`,
         });
         fs.writeFileSync(path.join(instDir, 'index.html'), html);
         instCount++;
@@ -2080,7 +1894,7 @@ async function runPrerender() {
       console.log(`✅ Pre-rendered ${instCount} surgical instrument pages with ImageObject SEO.`);
     }
   } catch (instErr) {
-    console.warn('⚠️ Could not pre-render surgical instruments:', instErr.message);
+    throw instErr;
   }
 
   console.log('🎉 Static pre-rendering completed successfully!');

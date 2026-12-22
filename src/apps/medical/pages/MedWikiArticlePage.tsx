@@ -139,7 +139,7 @@ const MedWikiArticlePage: React.FC = () => {
                 category: match.category || "Special Tests",
                 title: match.title || "",
                 content: content,
-                references: references,
+                references: references.map(ref => ref.replace(/&(?:amp;)?#(?:39|x27);|&apos;/gi, "'")),
                 lastUpdated: match.lastUpdated || "",
                 app_id: "medortho",
                 description: cleanDescription,
