@@ -529,3 +529,4 @@
 }
 /* Keep reserved space while loading, collapse confirmed empty ad slots. */
 .adsense-container:has(ins[data-ad-status="unfilled"]) { display:none !important; }
+.adsense-shell:has(ins[data-ad-status="unfilled"]) { display:none !important; }

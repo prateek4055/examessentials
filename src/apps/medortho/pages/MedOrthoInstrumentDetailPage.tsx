@@ -187,10 +187,7 @@ export default function MedOrthoInstrumentDetailPage() {
             </section>
 
             {/* Calm Bottom Ad Slot (below clinical content, never interrupting reading) */}
-            <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
-              <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Advertisement
-              </p>
+            <div className="adsense-shell rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
               <AdSensePlaceholder layout="multiplex" className="my-0" />
             </div>
           </div>
@@ -221,10 +218,7 @@ export default function MedOrthoInstrumentDetailPage() {
               </dl>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
-              <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Advertisement
-              </p>
+            <div className="adsense-shell rounded-2xl border border-slate-200/70 bg-white/80 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
               <AdSensePlaceholder layout="sidebar" className="my-0" />
             </div>
           </aside>

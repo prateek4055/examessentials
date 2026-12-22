@@ -642,10 +642,7 @@ const MedOrthoArticle: React.FC<MedOrthoArticleProps> = ({ article }) => {
         </div>
 
         {/* Calm Bottom Ad Unit (after full clinical content) */}
-        <div className="my-8 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
-          <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-            Advertisement
-          </p>
+        <div className="adsense-shell my-8 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-[#0d0d0d]">
           <AdSensePlaceholder layout="multiplex" className="my-0" />
         </div>
 

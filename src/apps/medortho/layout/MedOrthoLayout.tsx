@@ -74,7 +74,7 @@ const MedOrthoLayout: React.FC<MedOrthoLayoutProps> = ({ children }) => {
             <MedOrthoPromoBanner />
             
             {/* Sidebar ad — compact 300×250 rectangle */}
-            <div>
+            <div className="adsense-shell">
               <p className="text-[9px] uppercase font-bold text-gray-400 mb-2 tracking-widest text-center">
                 Sponsored
               </p>
@@ -82,7 +82,7 @@ const MedOrthoLayout: React.FC<MedOrthoLayoutProps> = ({ children }) => {
             </div>
 
             {/* Second smaller ad unit below — earns passively without blocking content */}
-            <div className="pt-2">
+            <div className="adsense-shell pt-2">
               <p className="text-[9px] uppercase font-bold text-gray-400 mb-2 tracking-widest text-center">
                 Sponsored
               </p>
