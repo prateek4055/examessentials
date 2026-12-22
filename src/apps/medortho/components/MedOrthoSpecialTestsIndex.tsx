@@ -310,7 +310,7 @@ const MedOrthoSpecialTestsIndex: React.FC<MedOrthoSpecialTestsIndexProps> = ({
             id="all-tests"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10"
           >
-            {paginatedTests.map((t) => {
+            {paginatedTests.map((t, index) => {
               const testSlug = slugifyTitle(t.title);
               const filename = t.image1 ? t.image1.split("/").pop() : "";
               const imgUrl = filename
@@ -335,7 +335,8 @@ const MedOrthoSpecialTestsIndex: React.FC<MedOrthoSpecialTestsIndexProps> = ({
                         src={imgUrl}
                         alt={`${t.title} demonstration`}
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        fetchPriority={index === 0 ? "high" : "auto"}
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = "none";
                           const fallbackNode = e.currentTarget.parentNode?.querySelector(

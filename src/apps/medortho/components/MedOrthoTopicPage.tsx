@@ -145,7 +145,7 @@ const MedOrthoTopicPage: React.FC<MedOrthoTopicPageProps> = ({
 
       {posts.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-16">
-          {posts.map((post, index) => (
+          {posts.map((post) => (
             <Link
               key={post.id}
               to={`/blog/${post.id}`}
@@ -155,8 +155,7 @@ const MedOrthoTopicPage: React.FC<MedOrthoTopicPageProps> = ({
                 <img
                   src={post.image}
                   alt={post.title}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
+                  loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   onError={(e) => {
