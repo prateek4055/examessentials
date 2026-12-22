@@ -396,7 +396,12 @@ async function runPrerender() {
           offers: {
             '@type': 'Offer', url, priceCurrency: 'INR', price: product.price,
             availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
-            seller: { '@type': 'Organization', name: 'Exam Essentials', url: DOMAIN }
+            seller: { '@type': 'Organization', name: 'Exam Essentials', url: DOMAIN },
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' },
+              shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' }
+            }
           }
         }],
         bodyContent: `<main class="max-w-4xl mx-auto px-4 py-12"><nav><a href="/products">Study Notes</a></nav><h1>${escapeHtml(product.title)}</h1><img src="${escapeHtml(productImage(product))}" alt="${escapeHtml(product.title)}" /><p>${escapeHtml(product.description)}</p><p>₹${escapeHtml(String(product.price))}</p></main>`
