@@ -153,33 +153,6 @@ const ProductDetail = () => {
           "@type": "Organization",
           "name": "Exam Essentials"
         },
-        "shippingDetails": {
-          "@type": "OfferShippingDetails",
-          "shippingRate": {
-            "@type": "MonetaryAmount",
-            "value": "0",
-            "currency": "INR"
-          },
-          "shippingDestination": {
-            "@type": "DefinedRegion",
-            "addressCountry": "IN"
-          },
-          "deliveryTime": {
-            "@type": "ShippingDeliveryTime",
-            "handlingTime": {
-              "@type": "QuantitativeValue",
-              "minValue": 1,
-              "maxValue": 3,
-              "unitCode": "d"
-            },
-            "transitTime": {
-              "@type": "QuantitativeValue",
-              "minValue": 2,
-              "maxValue": 5,
-              "unitCode": "d"
-            }
-          }
-        },
         "hasMerchantReturnPolicy": {
           "@type": "MerchantReturnPolicy",
           "applicableCountry": "IN",
@@ -309,6 +282,9 @@ const ProductDetail = () => {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3 }}
                         className="w-full h-auto max-h-[70vh] object-contain"
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        fetchPriority={currentImageIndex === 0 ? "high" : "auto"}
+                        decoding="async"
                       />
                     </AnimatePresence>
 
@@ -358,6 +334,8 @@ const ProductDetail = () => {
                             src={getProxiedImageUrl(img) || ""}
                             alt={`Thumbnail ${index + 1}`}
                             className="w-full h-full object-cover"
+                            loading="lazy"
+                            decoding="async"
                           />
                         </button>
                       ))}

@@ -55,6 +55,19 @@ test('private routes and 404 document have initial noindex; terms redirects perm
   assert.ok(config.redirects.some(r => r.source === '/terms' && r.destination === '/terms-and-conditions' && r.permanent));
 });
 
+test('digital note products do not expose physical shipping offers', () => {
+  const sitemap = fs.readFileSync('dist/sitemap-products.xml', 'utf8');
+  const urls = [...sitemap.matchAll(/<loc>([^<]+\/product\/[^<]+)<\/loc>/g)].map(([, url]) => url);
+  assert.ok(urls.length >= 1, 'product sitemap should contain product URLs');
+  for (const url of urls) {
+    const route = new URL(url).pathname.slice(1);
+    const html = read(route);
+    assert.ok(html.includes('"@type":"Product"') || html.includes('"@type": "Product"'), url);
+    assert.ok(!html.includes('OfferShippingDetails'), `${url} must not claim physical shipping for a digital PDF`);
+    assert.ok(!html.includes('ShippingDeliveryTime'), `${url} must not claim transit times for a digital PDF`);
+  }
+});
+
 test('public poster support pages are linked and submitted', () => {
   const sitemap = fs.readFileSync('dist/sitemap-pages.xml','utf8');
   const catalog = read('medposterhub');

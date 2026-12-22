@@ -106,9 +106,6 @@ const ProductCard = ({ product }: ProductCardProps) => {
               <span className="text-base md:text-lg font-bold text-foreground">
                 ₹{product.price}
               </span>
-              <span className="text-xs text-muted-foreground line-through">
-                ₹{Math.round(product.price * 1.5)}
-              </span>
             </div>
             <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
               <ArrowUpRight className="w-3.5 h-3.5" />
