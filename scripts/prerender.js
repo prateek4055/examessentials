@@ -390,7 +390,14 @@ async function runPrerender() {
         schemas: [{
           '@context': 'https://schema.org', '@type': 'Product', name: product.title,
           description: product.description.slice(0, 200), image: productImage(product), sku: product.id,
-          offers: { '@type': 'Offer', url, priceCurrency: 'INR', price: product.price, availability: 'https://schema.org/InStock' }
+          brand: { '@type': 'Brand', name: 'Exam Essentials' },
+          category: `Class ${product.class} ${product.subject} Notes`,
+          isAccessibleForFree: false,
+          offers: {
+            '@type': 'Offer', url, priceCurrency: 'INR', price: product.price,
+            availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: 'Exam Essentials', url: DOMAIN }
+          }
         }],
         bodyContent: `<main class="max-w-4xl mx-auto px-4 py-12"><nav><a href="/products">Study Notes</a></nav><h1>${escapeHtml(product.title)}</h1><img src="${escapeHtml(productImage(product))}" alt="${escapeHtml(product.title)}" /><p>${escapeHtml(product.description)}</p><p>₹${escapeHtml(String(product.price))}</p></main>`
       }));
