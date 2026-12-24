@@ -31,16 +31,16 @@ export interface Poster {
 /** 
  * Standard price helper for materials:
  * Posters 300 GSM:
- * - A3 (11.7" × 16.5"): ₹699
+ * - A3 (11.7" × 16.5"): ₹799
  * - A2 (18" × 24"): ₹899
  * 
  * Frame:
- * - A3: ₹1599
+ * - A3: ₹1799
  * - A2: ₹1799
  * 
  * Acrylic:
  * - 16" × 24" (A2 standard): ₹1799
- * - A3: ₹1499
+ * - A3: ₹1799
  */
 export const calculateVariantPrice = (
   _basePrice: PosterPriceStructure,
@@ -50,13 +50,13 @@ export const calculateVariantPrice = (
   const isA2orA1 = size === "A2" || size === "A1";
 
   if (material === "framed") {
-    return isA2orA1 ? 1799 : 1599;
+    return 1799;
   }
   if (material === "acrylic") {
-    return isA2orA1 ? 1799 : 1499;
+    return 1799;
   }
   // Standard Matte / 300 GSM Poster
-  return isA2orA1 ? 899 : 699;
+  return isA2orA1 ? 899 : 799;
 };
 
 export const MEDPOSTER_AMAZON_URL = "https://amzn.in/d/0fbiiVsk";

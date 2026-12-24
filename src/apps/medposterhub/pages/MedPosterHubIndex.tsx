@@ -76,7 +76,7 @@ const MedPosterHubContent = () => {
           "name": "What sizes are the medical posters available in?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All MedPosterHub posters are available in three standard sizes: A3 (₹699), A2 (₹899), and A1 (₹899). Each is printed on premium 250gsm matte paper with UV-resistant inks for long-lasting display."
+            "text": "MedPosterHub posters are available in A3 (₹799) and A2 (₹899), with framed and acrylic editions at ₹1,799. Each is printed for medical education and clinic display."
           }
         },
         {
@@ -108,7 +108,7 @@ const MedPosterHubContent = () => {
           "name": "What is the print quality of MedPosterHub posters?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All posters are printed on premium 250gsm matte paper using UV-resistant inks. This ensures vibrant colours that last for years without fading, even in well-lit clinic environments."
+            "text": "Posters are printed for medical education and clinic display. Matte A3 and A2 editions are available, with framed and acrylic editions at ₹1,799."
           }
         }
       ]

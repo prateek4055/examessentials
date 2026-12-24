@@ -130,13 +130,13 @@ const MedPosterDetailContent = () => {
   ];
 
   const titleKeywords = poster.title.toLowerCase().replace(/[–—]/g, "").replace(/\s+/g, " ");
-  const seoKeywords = `${titleKeywords}, ${poster.category.toLowerCase()} poster, buy ${titleKeywords} poster, ${poster.category.toLowerCase()} chart for clinic, medical poster ${poster.category.toLowerCase()}, anatomy poster India, clinic wall chart, medical education poster, ${poster.title} A1 A2 A3`;
+  const seoKeywords = `${titleKeywords}, ${poster.category.toLowerCase()} poster, buy ${titleKeywords} poster, ${poster.category.toLowerCase()} chart for clinic, medical poster ${poster.category.toLowerCase()}, anatomy poster India, clinic wall chart, medical education poster, ${poster.title} A2 A3`;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900">
       <SEOHead
         title={poster.seoTitle || `${poster.title} – Buy ${poster.category} Poster Online | MedPosterHub`}
-        description={poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Shipping within India only; delivery takes 5–7 days.`}
+        description={poster.seoDescription || `${poster.description} Available in A3 (₹799), A2 (₹899), framed and acrylic editions (₹1,799). Premium archival print. India-only delivery in 5–7 days; genuine-damage replacement only.`}
         canonical={`/medposterhub/${poster.slug}`}
         keywords={seoKeywords}
         ogImage={`${BASE_URL}${poster.image}`}
