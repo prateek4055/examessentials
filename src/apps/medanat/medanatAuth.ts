@@ -83,10 +83,9 @@ export function setNoAdsFlag(enabled: boolean) {
 
 export function isPlanActive(profile: MedAnatProfile | null): boolean {
   if (!profile) return false;
-  if (isMedAnatAdmin(profile.email)) return true;
   if (profile.plan === "lifetime") return true;
   if (profile.plan === "semester") {
-    if (!profile.plan_expires_at) return true;
+    if (!profile.plan_expires_at) return false;
     return new Date(profile.plan_expires_at).getTime() > Date.now();
   }
   return false;
@@ -146,7 +145,10 @@ export function getAuthSnapshot() {
   return { user: currentUser, profile: currentProfile, initialized: authInitialized };
 }
 
+let profileRequest = 0;
 export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatProfile | null> {
+  if (user?.id !== currentUser?.id) return null;
+  const request = ++profileRequest;
   if (!user) {
     currentProfile = null;
     setNoAdsFlag(false);
@@ -155,16 +157,23 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
   }
   const db = supabase;
   const admin = isMedAnatAdmin(user.email);
-  const { data } = await db
+  const { data, error } = await db
     .from("medanat_profiles")
     .select("id, email, full_name, xp, badges, plan, plan_expires_at")
     .eq("id", user.id)
     .maybeSingle();
 
+  if (request !== profileRequest) return null;
+  if (error) {
+    authInitialized = true;
+    notify();
+    return null;
+  }
   const { data: cloudProgressRows } = await db
     .from("medanat_progress")
     .select("unit_id, tier, learn_done, find_done, test_done")
     .eq("user_id", user.id);
+  if (request !== profileRequest) return null;
   const verifiedProgress: MedAnatProgressMap = loadProgress();
   (cloudProgressRows || []).forEach((row: { unit_id: string; tier: DifficultyTier; learn_done?: boolean; find_done?: boolean; test_done?: boolean }) => {
     const current = verifiedProgress[row.unit_id] ?? {};
@@ -207,22 +216,20 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
 
     if (
       mergedXp !== Number(data.xp || 0) ||
-      mergedBadges.length !== cloudBadges.length ||
-      resolvedPlan !== data.plan
+      mergedBadges.length !== cloudBadges.length
     ) {
       await db
         .from("medanat_profiles")
         .update({
           xp: mergedXp,
           badges: mergedBadges,
-          plan: resolvedPlan,
-          plan_expires_at: admin ? null : data.plan_expires_at || null,
           country_code: detectCountryCode(),
           updated_at: new Date().toISOString(),
         })
         .eq("id", user.id);
     }
 
+    if (request !== profileRequest) return null;
     currentProfile = {
       id: data.id,
       email: data.email || user.email || null,
@@ -247,9 +254,14 @@ export async function refreshMedAnatProfile(user: User | null): Promise<MedAnatP
       plan: admin ? "lifetime" : "free",
       plan_expires_at: null,
     };
-    await db.from("medanat_profiles").upsert({ ...newProfile, country_code: detectCountryCode() }, { onConflict: "id" });
+    await db.from("medanat_profiles").upsert({
+      id: user.id, email: user.email, full_name: newProfile.full_name,
+      xp: newProfile.xp, badges: initBadges, country_code: detectCountryCode(),
+    }, { onConflict: "id", ignoreDuplicates: true });
+    if (request !== profileRequest) return null;
     currentProfile = newProfile;
   }
+  authInitialized = true;
   setNoAdsFlag(admin || isPlanActive(currentProfile));
   notify();
   return currentProfile;
@@ -269,6 +281,7 @@ export async function syncProgressToCloud(
   earnedXpDelta: number
 ) {
   if (!currentUser || !currentProfile) return; // Sync only for signed-in users
+  const accountId = currentUser.id;
   const db = supabase;
 
   const nextBadges = new Set([...currentProfile.badges, ...loadBadges()]);
@@ -292,7 +305,7 @@ export async function syncProgressToCloud(
 
   await db.from("medanat_progress").upsert(
     {
-      user_id: currentUser.id,
+      user_id: accountId,
       unit_id: unitId,
       tier,
       learn_done: Boolean(patch.learnDone),
@@ -311,15 +324,22 @@ let bootStarted = false;
 function bootAuth() {
   if (bootStarted) return;
   bootStarted = true;
-  supabase.auth.getSession().then(({ data }) => {
-    currentUser = data.session?.user ?? null;
-    authInitialized = true;
-    refreshMedAnatProfile(currentUser);
-  });
+  // Supabase emits INITIAL_SESSION as well as subsequent account changes.
   supabase.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user ?? null;
-    authInitialized = true;
-    refreshMedAnatProfile(currentUser);
+    const next = session?.user ?? null;
+    if (next?.id !== currentUser?.id) {
+      ++profileRequest;
+      currentProfile = null;
+      setNoAdsFlag(false);
+    }
+    currentUser = next;
+    authInitialized = !next || Boolean(currentProfile);
+    notify();
+    const generation = profileRequest;
+    setTimeout(async () => {
+      if (generation !== profileRequest) return;
+      await refreshMedAnatProfile(next);
+    }, 0);
   });
 }
 
@@ -334,7 +354,7 @@ export function useMedAnatAuth() {
     };
   }, []);
 
-  const isAdmin = isMedAnatAdmin(currentUser?.email || currentProfile?.email);
+  const isAdmin = isMedAnatAdmin(currentUser?.email);
   return {
     user: currentUser,
     profile: currentProfile,

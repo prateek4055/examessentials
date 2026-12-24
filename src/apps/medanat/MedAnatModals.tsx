@@ -1,3 +1,4 @@
+import { signInWithGoogle } from "@/lib/googleSignIn";
 import { useState } from "react";
 import { Check, Crown, Lock, RotateCcw, Sparkles, X } from "lucide-react";
 import logo from "@/assets/apps/medanat.png";
@@ -152,10 +153,11 @@ export function MedAnatAuthModal({
 
   async function handleGoogle() {
     setError("");
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.href },
-    });
+    try {
+      await signInWithGoogle();
+    } catch {
+      setError("Google sign-in failed. Please try again.");
+    }
   }
 
   return (

@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { toast } from "sonner";
-import { Poster, PosterMaterial, calculateVariantPrice } from "../data/posters";
+import { posters, Poster, PosterMaterial, calculateVariantPrice } from "../data/posters";
 
 export interface CartItem extends Poster {
   selectedSize: string;
@@ -28,7 +28,27 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const storageKey = "medposter.cart.v1";
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+      return saved.flatMap(({ id, selectedSize, selectedMaterial, quantity }: CartItem) => {
+        const poster = posters.find(item => item.id === id);
+        if (!poster || !poster.sizes.includes(selectedSize) ||
+          !selectedMaterial || !["matte", "framed", "acrylic"].includes(selectedMaterial) ||
+          !Number.isSafeInteger(quantity) || quantity < 1) return [];
+        return [{ ...poster, selectedSize, selectedMaterial, quantity }];
+      });
+    } catch { return []; }
+  });
+  useEffect(() => {
+    try {
+      if (!cart.length) sessionStorage.removeItem(storageKey);
+      else sessionStorage.setItem(storageKey, JSON.stringify(cart.map(
+        ({ id, selectedSize, selectedMaterial, quantity }) => ({ id, selectedSize, selectedMaterial, quantity })
+      )));
+    } catch { /* Storage may be disabled. Keep the in-memory cart. */ }
+  }, [cart]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const addToCart = (
