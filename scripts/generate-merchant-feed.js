@@ -22,9 +22,10 @@ const { data, error } = await supabase.from('products')
 if (error) throw error;
 for (const product of data || []) {
   const rawImage = Array.isArray(product.images) ? product.images[0] || '' : '';
+  const catalogObject = rawImage.replace(/^products\//, '');
   let image = rawImage.startsWith('/') ? `${DOMAIN}${rawImage}` : rawImage;
-  if (rawImage && !rawImage.startsWith('http') && !rawImage.startsWith('/')) {
-    image = `${DOMAIN}/supabase-api/storage/v1/object/public/product-images/${encodeURIComponent(rawImage)}`;
+  if (catalogObject && !rawImage.startsWith('http') && !rawImage.startsWith('/')) {
+    image = `${DOMAIN}/supabase-api/storage/v1/object/public/product-images/${encodeURIComponent(catalogObject)}`;
   }
   try {
     const parsed = new URL(rawImage);
