@@ -103,6 +103,8 @@ const CheckoutPage = () => {
 
 
 
+    if (authLoading || !user) return <p role="status">Checking your sign-in…</p>;
+
     if (cart.length === 0 && !isProcessing) {
         return (
             <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
