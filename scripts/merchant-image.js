@@ -49,6 +49,7 @@ export function merchantImage(id, raw) {
   const name = covers.get(id);
   const key = 'products/' + name;
   if (name && [key, proxy + key, '/supabase-api' + bucket + key,
+      'https://jewjjbrdriccunhyoxww.supabase.co' + bucket + key,
       'https://jfqjeqgwbpnnzdgcpbzw.supabase.co' + bucket + key].includes(raw.split(/[?#]/)[0])) {
     return proxy + name;
   }

@@ -31,6 +31,7 @@ test('only verified note identities map from the broken products prefix', () => 
     assert.equal(merchantImage(id, old), url);
     assert.equal(merchantImage(id, old.replace('examessentials.in/supabase-api','jfqjeqgwbpnnzdgcpbzw.supabase.co')), url);
     assert.equal(merchantImage('other', old), old);
+    assert.equal(merchantImage(id, old.replace('examessentials.in/supabase-api','jewjjbrdriccunhyoxww.supabase.co')), url);
     const foreign = old.replace('examessentials.in/supabase-api','other.supabase.co');
     assert.equal(merchantImage(id, foreign), foreign);
     const nested = old.replace('products/', 'products/nested/');
