@@ -101,9 +101,7 @@ const CheckoutPage = () => {
         pincode: "",
     });
 
-    const paymentPlan = "full" as const;
-    const initialPayment = totalPrice;
-    const balanceDue = 0;
+
 
     if (cart.length === 0 && !isProcessing) {
         return (
@@ -158,18 +156,18 @@ const CheckoutPage = () => {
             }
 
             // 2. Create Razorpay Order via Edge Function
-            const { data: orderResponse, error: orderError } = await supabase.functions.invoke("create-razorpay-order", {
-                body: { 
-                    amount: initialPayment,
-                    notes: {
-                        customer_name: formData.name,
-                        type: "poster_order",
-                        payment_plan: paymentPlan
-                    }
+            const { data: orderResponse, error: orderError } = await supabase.functions.invoke("poster-checkout", {
+                body: {
+                    action: "create",
+                    shipping: formData,
+                    expectedPaise: totalPrice * 100,
+                    items: cart.map(({ id, selectedMaterial = "matte", selectedSize, quantity }) =>
+                        ({ id, selectedMaterial, selectedSize, quantity })),
                 }
             });
 
-            if (orderError) throw orderError;
+            if (orderError || !orderResponse?.orderId || orderResponse.amount !== totalPrice * 100)
+                throw new Error("Unable to confirm the order total. Refresh your cart and try again.");
 
             // 3. Initialize Razorpay Checkout
             const options: RazorpayOptions = {
@@ -179,43 +177,25 @@ const CheckoutPage = () => {
                 name: "MedPosterHub",
                 description: "Purchase of Medical Posters",
                 order_id: orderResponse.orderId,
-                handler: async (response: any) => {
+                handler: async (response: RazorpayResponse) => {
                     try {
-                        // 4. Save order to Supabase
-                        const { data: posterOrder, error: dbError } = await (supabase as any)
-                            .from("poster_orders")
-                            .insert({
-                                customer_name: formData.name,
-                                customer_email: formData.email,
-                                customer_phone: formData.phone,
-                                address_line1: formData.addressLine1,
-                                address_line2: formData.addressLine2,
-                                landmark: formData.landmark,
-                                city: formData.city,
-                                state: formData.state,
-                                pincode: formData.pincode,
-                                items: cart,
-                                total_amount: totalPrice,
-                                payment_plan: paymentPlan,
-                                amount_paid: initialPayment,
-                                balance_due: balanceDue,
-                                payment_status: "completed",
-                                razorpay_order_id: response.razorpay_order_id,
-                                razorpay_payment_id: response.razorpay_payment_id,
-                                user_id: user?.id
-                            })
-                            .select()
-                            .single();
-
-                        if (dbError) throw dbError;
+                        const { data: posterOrder, error } = await supabase.functions.invoke("poster-checkout", {
+                            body: {
+                                action: "verify",
+                                orderId: orderResponse.orderId,
+                                paymentId: response.razorpay_payment_id,
+                                signature: response.razorpay_signature,
+                            }
+                        });
+                        if (error || !posterOrder?.id) throw new Error("Payment verification pending");
 
                         // 5. Success!
                         clearCart();
                         navigate("/medposterhub/success", { state: { orderId: posterOrder.id } });
                     } catch (error: any) {
-                        console.error("Database save error:", error);
+                        console.error("Payment verification error:", error);
                         toast({
-                            title: "Payment Successful, but error saving order",
+                            title: "Payment confirmation pending — do not pay again",
                             description: "Please contact support with your Payment ID: " + response.razorpay_payment_id,
                             variant: "destructive",
                         });
