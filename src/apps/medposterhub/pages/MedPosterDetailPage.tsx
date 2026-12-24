@@ -342,7 +342,7 @@ const MedPosterDetailContent = () => {
                 </div>
 
                 {/* Amazon Trust Banner & Quick Link */}
-                <div className="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-3">
+                {poster.amazonUrl && <div className="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-800 font-medium">
                     <span className="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-2 py-0.5 rounded text-xs">
                       Amazon
@@ -358,7 +358,7 @@ const MedPosterDetailContent = () => {
                     <span>View on Amazon</span>
                     <ExternalLink className="w-3 h-3" />
                   </Button>
-                </div>
+                </div>}
 
                 {/* Trust & Policies */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -366,7 +366,7 @@ const MedPosterDetailContent = () => {
                     <ShieldCheck className="w-5 h-5 text-amber-600 flex-shrink-0" />
                     <div>
                       <span className="block text-xs font-bold text-slate-900">Custom Printed to Order</span>
-                      <span className="block text-[11px] text-slate-500">Non-returnable archival print</span>
+                      <span className="block text-[11px] text-slate-500">No returns · Replacement for genuine delivery damage</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70">

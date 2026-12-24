@@ -28,7 +28,7 @@ export const HeroSection = () => {
                             className="flex items-center gap-1 font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200 transition-colors"
                         >
                             <span className="text-amber-700 font-extrabold">Amazon</span>
-                            <span>Available on Amazon</span>
+                            <span>Muscular System on Amazon</span>
                             <ExternalLink className="w-2.5 h-2.5 text-amber-700 ml-0.5" />
                         </a>
                         <span className="text-slate-300 hidden sm:inline">•</span>
@@ -55,15 +55,15 @@ export const HeroSection = () => {
                     <div className="grid grid-cols-3 gap-2 max-w-lg mx-auto mb-8 text-xs font-semibold text-slate-700">
                         <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-xs">
                             <span className="block text-blue-600 font-bold">300 GSM Poster</span>
-                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹699</span>
+                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹799</span>
                         </div>
                         <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-xs">
                             <span className="block text-indigo-600 font-bold">Gallery Framed</span>
-                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹1,599</span>
+                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹1,799</span>
                         </div>
                         <div className="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/90 shadow-xs">
                             <span className="block text-purple-600 font-bold">Ultra Acrylic</span>
-                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹1,499</span>
+                            <span className="text-[10px] sm:text-xs text-slate-400 font-normal">From ₹1,799</span>
                         </div>
                     </div>
 

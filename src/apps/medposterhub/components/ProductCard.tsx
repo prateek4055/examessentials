@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Star, ShoppingCart, ExternalLink, ShieldCheck } from "lucide-react";
-import { Poster, PosterMaterial, calculateVariantPrice, MEDPOSTER_AMAZON_URL } from "../data/posters";
+import { Poster, PosterMaterial, calculateVariantPrice } from "../data/posters";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
 
@@ -43,8 +43,8 @@ export const ProductCard = ({ poster, onViewDetails }: ProductCardProps) => {
                 </div>
 
                 {/* Amazon Trust Link */}
-                <a
-                    href={poster.amazonUrl || MEDPOSTER_AMAZON_URL}
+                {poster.amazonUrl && <a
+                    href={poster.amazonUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
@@ -54,7 +54,7 @@ export const ProductCard = ({ poster, onViewDetails }: ProductCardProps) => {
                     <span className="text-amber-600 font-bold">Amazon</span>
                     <span className="hidden xs:inline">Available</span>
                     <ExternalLink className="w-2.5 h-2.5" />
-                </a>
+                </a>}
 
                 {/* Framed / Acrylic dynamic visual feedback */}
                 <Link

@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Poster, PosterMaterial, calculateVariantPrice, MEDPOSTER_AMAZON_URL } from "../data/posters";
+import { Poster, PosterMaterial, calculateVariantPrice } from "../data/posters";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -64,8 +64,8 @@ export const ProductDetailModal = ({ poster, isOpen, onClose }: ProductDetailMod
                                 <Badge className="bg-blue-50 text-blue-700 hover:bg-blue-50 shadow-none border border-blue-100">
                                     {poster.category}
                                 </Badge>
-                                <a
-                                    href={poster.amazonUrl || MEDPOSTER_AMAZON_URL}
+                                {poster.amazonUrl && <a
+                                    href={poster.amazonUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1 hover:bg-amber-100"
@@ -73,7 +73,7 @@ export const ProductDetailModal = ({ poster, isOpen, onClose }: ProductDetailMod
                                     <span className="font-extrabold text-amber-700">Amazon</span>
                                     <span>Available</span>
                                     <ExternalLink className="w-2.5 h-2.5" />
-                                </a>
+                                </a>}
                             </div>
 
                             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 leading-tight">

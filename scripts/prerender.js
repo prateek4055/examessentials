@@ -1742,7 +1742,7 @@ async function runPrerender() {
     const prices = poster.sizes.map(size => `<tr><th scope="row">${escapeHtml(size)}</th>${['matte', 'framed', 'acrylic'].map(material => `<td>₹${calculateVariantPrice(poster.price, material, size)}</td>`).join('')}</tr>`).join('');
     writePage(`medposterhub/${poster.slug}`, generatePageHtml(templateHtml, {
       title: poster.seoTitle || `${poster.title} – Buy ${poster.category} Poster Online | MedPosterHub`,
-      description: poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Shipping within India only; delivery takes 5–7 days.`,
+      description: poster.seoDescription || `${poster.description} Available in A3 (₹799), A2 (₹899), framed and acrylic editions (₹1,799). Premium archival print. India-only delivery in 5–7 days; genuine-damage replacement only.`,
       canonical: `${DOMAIN}/medposterhub/${poster.slug}`, ogImage: `${DOMAIN}${poster.image}`, ogType: 'product',
       schemas: [buildPosterProductSchema(poster)],
       bodyContent: `<main><nav><a href="/medposterhub">Medical Anatomy Posters</a></nav><h1>${escapeHtml(poster.title)}</h1><img src="${escapeHtml(poster.image)}" alt="${escapeHtml(poster.title)} poster" style="max-width:100%;height:auto" /><p>${escapeHtml(poster.description)}</p><h2>Sizes and prices</h2><table><thead><tr><th>Size</th><th>Matte</th><th>Framed</th><th>Acrylic</th></tr></thead><tbody>${prices}</tbody></table>${supportLinks}</main>`
