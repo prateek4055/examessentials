@@ -1,3 +1,4 @@
+import { merchantImage } from './merchant-image.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
@@ -22,19 +23,7 @@ const { data, error } = await supabase.from('products')
 if (error) throw error;
 for (const product of data || []) {
   const rawImage = Array.isArray(product.images) ? product.images[0] || '' : '';
-  let catalogObject = rawImage.replace(/^products\//, '');
-  try {
-    const parsedImage = new URL(rawImage);
-    catalogObject = parsedImage.pathname.split('/').pop() || catalogObject;
-  } catch { /* bare catalog key */ }
-  let image = rawImage.startsWith('/') ? `${DOMAIN}${rawImage}` : rawImage;
-  if (catalogObject && !rawImage.startsWith('http') && !rawImage.startsWith('/')) {
-    image = `${DOMAIN}/supabase-api/storage/v1/object/public/product-images/${encodeURIComponent(catalogObject)}`;
-  }
-  try {
-    const parsed = new URL(rawImage);
-    if (parsed.hostname.endsWith('.supabase.co')) image = `${DOMAIN}/supabase-api${parsed.pathname}${parsed.search}`;
-  } catch { /* keep the original value for build-time validation */ }
+  const image = merchantImage(product.id, rawImage);
   rows.push([
     product.id, clean(product.title), clean(product.description),
     `${DOMAIN}/product/${product.id}`, image, 'in stock', 'new',
