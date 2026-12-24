@@ -25,10 +25,8 @@ test('all posters expose original imagery, current prices and no unsupported rat
     assert.ok(catalog.includes(`href="/medposterhub/${p.slug}"`));
     assert.ok(html.includes(`src="${p.image}"`));
     const schema = buildPosterProductSchema(p);
-    const prices = p.sizes.flatMap(size => ['matte','framed','acrylic'].map(material => calculateVariantPrice(p.price,material,size)));
-    assert.equal(schema.offers.lowPrice, Math.min(...prices));
-    assert.equal(schema.offers.highPrice, Math.max(...prices));
-    assert.equal(schema.offers.offerCount, prices.length);
+    assert.equal(schema.offers['@type'], 'Offer');
+    assert.equal(schema.offers.price, calculateVariantPrice(p.price, 'matte', 'A2'));
     assert.ok(!html.includes('aggregateRating'));
     assert.ok(html.includes('"@type": "Product"'));
   }

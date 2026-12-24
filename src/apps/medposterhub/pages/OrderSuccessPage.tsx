@@ -107,7 +107,7 @@ const OrderSuccessPage = () => {
                                             </div>
                                             <div>
                                                 <h4 className="font-semibold text-slate-800">Dispatch & Delivery</h4>
-                                                <p className="text-sm text-slate-500">Your order will be dispatched in a protective tube immediately after final payment. Delivery: 3-5 days after dispatch.</p>
+                                                <p className="text-sm text-slate-500">Your order will be dispatched in a protective tube after final payment. Delivery within India: 5-7 days.</p>
                                             </div>
                                         </div>
                                     </>
@@ -137,7 +137,7 @@ const OrderSuccessPage = () => {
                                             </div>
                                             <div>
                                                 <h4 className="font-semibold text-slate-800">Dispatch & Tracking</h4>
-                                                <p className="text-sm text-slate-500">Once shipped, you receive a tracking link via WhatsApp. Delivery: 3-5 days after dispatch.</p>
+                                                <p className="text-sm text-slate-500">Once shipped, you receive a tracking link via WhatsApp. Delivery within India: 5-7 days.</p>
                                             </div>
                                         </div>
                                     </>

@@ -31,7 +31,7 @@ const ShippingPolicyContent = () => {
           <div className="space-y-8 text-lg text-slate-600 leading-relaxed">
             <section>
               <h2 className="text-2xl font-bold text-slate-900 mb-4">Delivery Timeline</h2>
-              <p>We process and print all posters to order. Standard dispatch takes <strong>2-3 business days</strong>. Once dispatched, delivery across India takes <strong>3 to 5 business days</strong>.</p>
+              <p>We ship medical posters within <strong>India only</strong>. Delivery takes <strong>5 to 7 days</strong>.</p>
             </section>
 
             <section>

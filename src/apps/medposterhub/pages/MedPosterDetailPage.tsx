@@ -136,7 +136,7 @@ const MedPosterDetailContent = () => {
     <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900">
       <SEOHead
         title={poster.seoTitle || `${poster.title} – Buy ${poster.category} Poster Online | MedPosterHub`}
-        description={poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Worldwide shipping available. Order now from MedPosterHub.`}
+        description={poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Shipping within India only; delivery takes 5–7 days.`}
         canonical={`/medposterhub/${poster.slug}`}
         keywords={seoKeywords}
         ogImage={`${BASE_URL}${poster.image}`}
@@ -383,7 +383,7 @@ const MedPosterDetailContent = () => {
                         Dispatch: {selectedMaterial === "acrylic" ? "4-5 Business Days" : "2-3 Business Days"}
                       </span>
                       <span className="block text-[11px] text-slate-500">
-                        Estimated Delivery: 3-5 days across India in reinforced PVC cylinder
+                        Estimated Delivery: 5-7 days across India in reinforced PVC cylinder
                       </span>
                     </div>
                   </div>

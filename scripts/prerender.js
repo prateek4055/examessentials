@@ -1363,26 +1363,19 @@ async function runPrerender() {
 
           <h2 class="text-2xl font-bold mt-8 mb-4">1. Digital Product Nature</h2>
           <p class="text-slate-300 leading-relaxed mb-6">
-            Exam Essentials sells digital products (PDF study notes) that are delivered electronically immediately after purchase. 
-            Due to the nature of digital products, we have specific policies regarding cancellations and refunds.
+            Exam Essentials sells digital PDF study notes in India. They are delivered electronically within 5 minutes of payment and are not eligible for returns or refunds.
           </p>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">2. Cancellation Policy</h2>
           <p class="text-slate-300 leading-relaxed mb-6">
-            Since our products are digital and delivered instantly upon payment confirmation, 
-            orders cannot be cancelled once the payment has been processed successfully.
+            Orders cannot be cancelled once payment has been processed successfully.
           </p>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">3. Refund Policy</h2>
           <p class="text-slate-300 leading-relaxed mb-4">
-            We offer refunds in the following circumstances:
+            Digital notes are not eligible for returns or refunds.
           </p>
-          <ul class="list-disc pl-6 text-slate-300 space-y-2 mb-6">
-            <li><strong>Technical Issues:</strong> If you are unable to download or access the purchased material due to technical issues on our end.</li>
-            <li><strong>Wrong Product:</strong> If you received a different product than what you ordered.</li>
-            <li><strong>Duplicate Payment:</strong> If you were charged multiple times for the same order.</li>
-            <li><strong>Non-Delivery:</strong> If you did not receive the product within 24 hours of successful payment.</li>
-          </ul>
+          <p class="text-slate-300 leading-relaxed mb-6">If a delivery or access issue occurs, contact support so it can be investigated.</p>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">4. Refund Request Process</h2>
           <p class="text-slate-300 leading-relaxed mb-4">
@@ -1430,17 +1423,16 @@ async function runPrerender() {
     {
       route: 'shipping-policy',
       title: "Shipping Policy | Exam Essentials",
-      description: "Shipping Policy for Exam Essentials - Learn about our digital product delivery process. All products are delivered instantly via email.",
+      description: "Shipping Policy for Exam Essentials digital notes and MedPosterHub physical posters.",
       keywords: "shipping policy, delivery policy, digital delivery, instant download, exam essentials delivery",
       bodyContent: `
         <div class="max-w-4xl mx-auto px-4 py-16 text-left text-white">
           <h1 class="text-4xl font-extrabold mb-6">Shipping Policy</h1>
           <p class="text-sm text-slate-400 mb-6">Last updated: December 28, 2025</p>
 
-          <h2 class="text-2xl font-bold mt-8 mb-4">1. Digital Products Only</h2>
+          <h2 class="text-2xl font-bold mt-8 mb-4">1. Digital Study Notes</h2>
           <p class="text-slate-300 leading-relaxed mb-6">
-            Exam Essentials exclusively sells digital products. We do not sell or ship any physical products. 
-            All our study materials are provided in digital format (PDF) and are delivered electronically.
+            Study notes are digital PDF products available in India only and delivered electronically within 5 minutes. MedPosterHub posters are physical products and follow the separate poster shipping terms below.
           </p>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">2. Delivery Method</h2>
@@ -1454,11 +1446,10 @@ async function runPrerender() {
 
           <h2 class="text-2xl font-bold mt-8 mb-4">3. Delivery Timeline</h2>
           <p class="text-slate-300 leading-relaxed mb-4">
-            Digital products are delivered instantly. You should receive your download link within:
+            Digital products are delivered within 5 minutes. You should receive your download link within:
           </p>
           <ul class="list-disc pl-6 text-slate-300 space-y-2 mb-6">
-            <li><strong>Immediate:</strong> Most orders are delivered within seconds of payment confirmation.</li>
-            <li><strong>Maximum:</strong> In rare cases, delivery may take up to 15 minutes due to email server delays.</li>
+            <li><strong>Timeline:</strong> Most orders are delivered within 5 minutes of payment confirmation.</li>
           </ul>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">4. Delivery Issues</h2>
@@ -1471,15 +1462,15 @@ async function runPrerender() {
             <li>Contact us at <a href="mailto:examessentials.info@gmail.com" class="text-blue-400 hover:underline">examessentials.info@gmail.com</a> with your order details.</li>
           </ol>
 
-          <h2 class="text-2xl font-bold mt-8 mb-4">5. No Physical Shipping</h2>
+          <h2 class="text-2xl font-bold mt-8 mb-4">5. MedPosterHub Poster Shipping</h2>
           <p class="text-slate-300 leading-relaxed mb-4">
-            Since all our products are digital:
+            Physical medical posters are shipped within India only:
           </p>
           <ul class="list-disc pl-6 text-slate-300 space-y-2 mb-6">
-            <li>No physical address is required for delivery.</li>
-            <li>No shipping charges apply.</li>
-            <li>Products are available worldwide with no geographic restrictions.</li>
-            <li>No waiting time for physical delivery.</li>
+            <li>Delivery takes 5 to 7 days.</li>
+            <li>Poster orders are prepaid only.</li>
+            <li>Posters are not eligible for returns or refunds.</li>
+            <li>Replacement is available only for a genuinely damaged poster, subject to verification.</li>
           </ul>
 
           <h2 class="text-2xl font-bold mt-8 mb-4">6. Contact Us</h2>
@@ -1502,7 +1493,7 @@ async function runPrerender() {
         <div class="max-w-4xl mx-auto px-4 py-16 text-left text-slate-800">
           <h1 class="text-4xl font-extrabold mb-6">Shipping Policy</h1>
           <h2 class="text-2xl font-bold mt-8 mb-4">Delivery Timeline</h2>
-          <p class="leading-relaxed mb-6">We process and print all posters to order. Standard dispatch takes 2-3 business days for single-sided prints and 5 business days for custom double-sided prints. Once dispatched, delivery across India takes 3 to 5 business days.</p>
+          <p class="leading-relaxed mb-6">We ship medical posters within India only. Delivery takes 5 to 7 days.</p>
           <h2 class="text-2xl font-bold mt-8 mb-4">Premium Protective Packaging</h2>
           <p class="leading-relaxed mb-4">Since our posters are printed on high-quality 250gsm matte paper, we take extreme care in packaging to prevent any creases or damage during transit.</p>
           <ul class="list-disc pl-6 space-y-2 mb-6">
@@ -1751,7 +1742,7 @@ async function runPrerender() {
     const prices = poster.sizes.map(size => `<tr><th scope="row">${escapeHtml(size)}</th>${['matte', 'framed', 'acrylic'].map(material => `<td>₹${calculateVariantPrice(poster.price, material, size)}</td>`).join('')}</tr>`).join('');
     writePage(`medposterhub/${poster.slug}`, generatePageHtml(templateHtml, {
       title: poster.seoTitle || `${poster.title} – Buy ${poster.category} Poster Online | MedPosterHub`,
-      description: poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Worldwide shipping available. Order now from MedPosterHub.`,
+      description: poster.seoDescription || `${poster.description} Available in A3 (₹699), A2 (₹899), Framed & Acrylic editions. Premium 300 GSM archival print. Shipping within India only; delivery takes 5–7 days.`,
       canonical: `${DOMAIN}/medposterhub/${poster.slug}`, ogImage: `${DOMAIN}${poster.image}`, ogType: 'product',
       schemas: [buildPosterProductSchema(poster)],
       bodyContent: `<main><nav><a href="/medposterhub">Medical Anatomy Posters</a></nav><h1>${escapeHtml(poster.title)}</h1><img src="${escapeHtml(poster.image)}" alt="${escapeHtml(poster.title)} poster" style="max-width:100%;height:auto" /><p>${escapeHtml(poster.description)}</p><h2>Sizes and prices</h2><table><thead><tr><th>Size</th><th>Matte</th><th>Framed</th><th>Acrylic</th></tr></thead><tbody>${prices}</tbody></table>${supportLinks}</main>`

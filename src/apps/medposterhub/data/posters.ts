@@ -366,9 +366,9 @@ export const categories: string[] = Array.from(
 
 /** Offer prices come from the same calculator as the purchase controls. */
 export function buildPosterProductSchema(poster: Poster) {
-  const prices = poster.sizes.flatMap(size =>
-    (["matte", "framed", "acrylic"] as PosterMaterial[]).map(material => calculateVariantPrice(poster.price, material, size))
-  );
+  // Keep the structured offer aligned with the product detail page's initial selection.
+  // Variant prices remain visible in the page controls; the default is Matte / A2.
+  const defaultPrice = calculateVariantPrice(poster.price, "matte", "A2");
   return {
     "@context": "https://schema.org", "@type": "Product",
     name: poster.title, description: poster.description,
@@ -378,8 +378,7 @@ export function buildPosterProductSchema(poster: Poster) {
     brand: { "@type": "Brand", name: "MedPosterHub by Exam Essentials" },
     category: `Medical Posters > ${poster.category}`,
     offers: {
-      "@type": "AggregateOffer", priceCurrency: "INR",
-      lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length,
+      "@type": "Offer", priceCurrency: "INR", price: defaultPrice,
       availability: "https://schema.org/InStock",
       url: `https://examessentials.in/medposterhub/${poster.slug}`,
       seller: { "@type": "Organization", name: "MedPosterHub by Exam Essentials" },
